@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="TrustNexus — 가상자산 매각 대금 입금 1건의 자금출처 검토를 돕는 근거 연결형 검토 의견서 에이전트. HY-GRAD Agentic AI Challenge Track 2.">
+<meta name="color-scheme" content="light">
+<title>TrustNexus AML 자금출처 검증 에이전트 · 실행 웹버전</title>
+<style>
+  :root{
+    --bg:#F4F6FA; --surface:#FFFFFF; --surface2:#F8FAFC;
+    --ink:#0F172A; --muted:#475569; --line:#E2E8F0;
+    --navy:#13294B; --navy2:#1E3A6D;
+    --teal:#0F766E; --teal-bg:#CCFBF1; --teal-line:#99F6E4;
+    --amber:#B45309; --amber-bg:#FEF3C7;
+    --red:#B91C1C; --red-bg:#FEE2E2;
+    --blue:#1D4ED8; --blue-bg:#DBEAFE;
+    --radius:14px; --shadow:0 2px 10px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Roboto,sans-serif;
+    font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%;
+  }
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px calc(48px + env(safe-area-inset-bottom))}
+  .skip{position:absolute;left:-9999px}
+  .skip:focus{left:12px;top:12px;z-index:99;background:#fff;padding:8px 12px;border-radius:8px}
+
+  /* ===== Header ===== */
+  .hero{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);
+    color:#fff;border-radius:20px;padding:26px 26px 22px;margin-bottom:16px;
+    box-shadow:0 10px 26px rgba(19,41,75,.22);position:relative;overflow:hidden;
+  }
+  .hero:after{
+    content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;
+    border-radius:50%;background:rgba(15,118,110,.28);
+  }
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.02em;
+    background:rgba(255,255,255,.15);color:#E2E8F0;padding:5px 11px;border-radius:999px;margin-bottom:12px;
+  }
+  .hero-badge i{width:7px;height:7px;border-radius:50%;background:#5EEAD4;display:inline-block}
+  .hero h1{margin:0 0 8px;font-size:27px;line-height:1.28;font-weight:800;letter-spacing:-.02em}
+  .hero h1 span{color:#5EEAD4}
+  .hero p{margin:0;font-size:14px;color:#CBD5E1;max-width:64ch}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:12.5px;color:#94A3B8}
+  .hero-meta b{color:#E2E8F0;font-weight:700}
+
+  /* ===== Stage bar ===== */
+  .stagebar{
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;
+    margin:0 0 18px;position:sticky;top:0;z-index:20;
+    background:rgba(244,246,250,.94);backdrop-filter:blur(6px);padding:8px 0;
+  }
+  .stage{
+    appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:12px;padding:9px 8px;font:inherit;text-align:left;cursor:pointer;
+    display:flex;flex-direction:column;gap:2px;min-width:0;transition:.15s;
+  }
+  .stage .n{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+  .stage .t{font-size:12.5px;font-weight:700;line-height:1.3;word-break:keep-all}
+  .stage[data-state="active"]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 4px 14px rgba(19,41,75,.24)}
+  .stage[data-state="active"] .n{color:#5EEAD4}
+  .stage[data-state="done"]{border-color:var(--teal-line);background:#F0FDFA}
+  .stage[data-state="done"] .n{color:var(--teal)}
+  .stage[data-state="locked"]{opacity:.55}
+
+  /* ===== Generic card ===== */
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;margin:0 0 14px;box-shadow:var(--shadow);min-width:0;scroll-margin-top:78px;
+  }
+  .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .card-title{margin:0;font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
+  .card-title .num{
+    display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;
+    background:var(--navy);color:#fff;font-size:12.5px;font-weight:800;flex:none;
+  }
+  .card-sub{margin:2px 0 0;font-size:12.5px;color:var(--muted);flex-basis:100%}
+  .badge{font-size:11px;font-weight:800;color:var(--teal);background:var(--teal-bg);padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .pill{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .pill.ok{background:var(--teal-bg);color:var(--teal)}
+  .pill.warn{background:var(--amber-bg);color:var(--amber)}
+  .pill.bad{background:var(--red-bg);color:var(--red)}
+  .pill.info{background:var(--blue-bg);color:var(--blue)}
+  .pill.mute{background:var(--line);color:var(--muted)}
+  .hint{font-size:12.5px;color:var(--muted);margin:0}
+  .note{
+    border-left:3px solid var(--navy2);background:var(--surface2);border-radius:0 10px 10px 0;
+    padding:10px 13px;font-size:12.5px;color:var(--muted);
+  }
+  .note b{color:var(--ink)}
+
+  /* ===== Tabs ===== */
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+  .tab{
+    flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:12px;padding:10px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+    display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;transition:.15s;
+  }
+  .tab .sub{font-size:11.5px;font-weight:500;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .tab[aria-selected="true"] .sub{color:#CBD5E1}
+
+  /* ===== Grids ===== */
+  .grid{display:grid;gap:10px;grid-template-columns:1fr}
+  @media(min-width:720px){ .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} }
+  @media(min-width:980px){ .g4{grid-template-columns:repeat(4,1fr)} }
+
+  .kv{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;min-width:0}
+  .kv .k{font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:4px;letter-spacing:.01em}
+  .kv .v{font-size:14px;font-weight:700;word-break:keep-all}
+  .kv .d{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}
+
+  /* ===== Goal list ===== */
+  .goal-list{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}
+  .goal{
+    display:flex;align-items:flex-start;gap:10px;background:var(--surface2);border:1px solid var(--line);
+    border-radius:11px;padding:11px 13px;cursor:pointer;font-size:13.5px;
+  }
+  .goal input{margin-top:2px;width:18px;height:18px;accent-color:var(--teal);flex:none}
+  .goal b{display:block;font-size:13px;margin-bottom:2px}
+  .goal span.sm{font-size:12px;color:var(--muted);display:block}
+
+  /* ===== Buttons ===== */
+  .btn-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+  .btn{
+    appearance:none;border:1px solid var(--line);background:var(--surface2);color:var(--ink);
+    border-radius:11px;padding:12px 16px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.15s;text-decoration:none;
+  }
+  .btn:hover{filter:brightness(.98)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(135deg,var(--teal) 0%,var(--navy) 100%);color:#fff;border:none;box-shadow:0 6px 18px rgba(19,41,75,.22)}
+  .btn.navy{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn.ghost{background:transparent}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+  .btn.sm{padding:8px 12px;font-size:12.5px;border-radius:9px}
+  .btn-full{width:100%}
+
+  /* ===== Plan table ===== */
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+  th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:var(--surface2);font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.01em;white-space:nowrap}
+  td.num-cell{white-space:nowrap;font-weight:700}
+  tbody tr:last-child td{border-bottom:none}
+
+  /* ===== Pipeline ===== */
+  .pipe{display:flex;flex-direction:column;gap:8px}
+  .step{
+    border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:11px 13px;
+    opacity:.5;transition:.25s;
+  }
+  .step.done{opacity:1;background:var(--surface);border-color:var(--teal-line)}
+  .step.running{opacity:1;background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+  .step-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}
+  .step-name{font-size:13.5px;font-weight:800}
+  .step-desc{font-size:12.5px;color:var(--muted);margin:0}
+  .step-live{font-size:12.5px;color:var(--ink);margin:5px 0 0;font-weight:600;display:none}
+  .step.done .step-live,.step.running .step-live{display:block}
+
+  /* ===== Claims / memo ===== */
+  .claim{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--surface2);margin-bottom:8px}
+  .claim:last-child{margin-bottom:0}
+  .claim-t{font-size:13.5px;font-weight:800;margin-bottom:4px}
+  .claim-e{font-size:12.5px;color:var(--muted);line-height:1.5;word-break:keep-all}
+  .claim-m{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
+  .claim-scope{font-size:11.5px;color:var(--muted)}
+  .tagbox{font-size:11.5px;font-weight:800;color:var(--navy2);background:#EEF2FF;border-radius:6px;padding:2px 7px}
+
+  .scope{display:grid;grid-template-columns:1fr;gap:9px}
+  @media(min-width:700px){ .scope{grid-template-columns:1fr 1fr} }
+  .scope-box{border-radius:11px;padding:12px 13px;border:1px solid transparent}
+  .scope-box.chain{background:var(--blue-bg)}
+  .scope-box.doc{background:var(--amber-bg)}
+  .scope-box h4{margin:0 0 5px;font-size:13px;font-weight:800}
+  .scope-box p{margin:0;font-size:12.5px;line-height:1.5;word-break:keep-all}
+
+  pre.text{
+    margin:10px 0 0;padding:13px;border-radius:11px;background:var(--surface2);border:1px solid var(--line);
+    font-family:inherit;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;
+    user-select:text;-webkit-user-select:text;max-height:420px;overflow:auto;
+  }
+
+  /* ===== Checks ===== */
+  .check{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .check:last-child{border-bottom:none}
+  .check .mark{
+    flex:none;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;margin-top:1px;
+  }
+  .check .mark.ok{background:var(--teal-bg);color:var(--teal)}
+  .check .mark.warn{background:var(--amber-bg);color:var(--amber)}
+  .check .mark.bad{background:var(--red-bg);color:var(--red)}
+  .check b{display:block;font-size:13px;margin-bottom:2px}
+  .check span.sm{font-size:12px;color:var(--muted);word-break:keep-all}
+  .review{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+  .review:last-child{border-bottom:none}
+  .review input{margin-top:2px;width:17px;height:17px;accent-color:var(--teal);flex:none}
+
+  /* ===== Forms ===== */
+  .field{margin-bottom:11px}
+  .field label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px}
+  .field input[type="number"],.field input[type="text"],.field select{
+    width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface2);color:var(--ink);font:inherit;font-size:14px;
+  }
+  .field input:focus,.field select:focus{outline:2px solid var(--teal-line);outline-offset:1px}
+  .field .sm{font-size:11.5px;color:var(--muted);margin-top:4px}
+
+  /* ===== History ===== */
+  .ver{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .ver:last-child{border-bottom:none}
+  .ver .vn{flex:none;width:44px;font-weight:800;color:var(--navy2)}
+  .ver .vd{font-size:12px;color:var(--muted)}
+
+  /* ===== Footer ===== */
+  details.guide{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:4px 18px;margin-bottom:14px}
+  details.guide summary{cursor:pointer;padding:12px 0;font-weight:800;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  details.guide summary::-webkit-details-marker{display:none}
+  details.guide summary:after{content:"＋";color:var(--muted);font-weight:700}
+  details.guide[open] summary:after{content:"－"}
+  details.guide .body{padding:0 0 14px;font-size:13px;color:var(--muted)}
+  details.guide .body ol,details.guide .body ul{margin:6px 0 10px;padding-left:20px}
+  details.guide .body li{margin-bottom:5px;word-break:keep-all}
+  details.guide .body code{background:var(--surface2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12px}
+
+  .foot{text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7;padding:8px 4px 0}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--navy);color:#fff;
+    padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;
+    transition:.22s;z-index:80;box-shadow:0 8px 24px rgba(19,41,75,.3);max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .hidden{display:none !important}
+
+  @media(max-width:560px){
+    .wrap{padding:14px 12px calc(40px + env(safe-area-inset-bottom))}
+    .hero{padding:20px 18px 18px;border-radius:16px}
+    .hero h1{font-size:22px}
+    .hero p{font-size:13px}
+    .stagebar{gap:5px}
+    .stage{padding:7px 6px;border-radius:10px}
+    .stage .n{font-size:9.5px}
+    .stage .t{font-size:11px;letter-spacing:-.02em}
+    .card{padding:15px}
+    .card-title{font-size:15.5px}
+  }
+  @media print{
+    body{background:#fff;font-size:11pt}
+    .wrap{max-width:none;padding:0}
+    .stagebar,.btn-row,.btn,.tabs,.toast{display:none !important}
+    .hero{box-shadow:none;border-radius:0}
+    .card{box-shadow:none;break-inside:avoid;page-break-inside:avoid;border:1px solid #ccc}
+    .step{opacity:1 !important;border:1px solid #ccc}
+    details.guide{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-badge"><i></i>HY-GRAD Agentic AI Challenge 2026학년도 동계 · Track 2. AI for Research</div>
+    <h1>TrustNexus <span>AML 자금출처 검증 에이전트</span></h1>
+    <p>가상자산 매각 대금이 은행 계좌로 입금된 <b>1건</b>을 검토합니다. AI는 자료 대조·근거 연결·초안 작성을 맡고,
+       <b>적합·부적합 판정은 하지 않습니다.</b> 최종 판단은 사람이 합니다.</p>
+    <div class="hero-meta">
+      <span>팀 <b>TrustNexus</b></span>
+      <span>팀장 <b>백홍기</b> · 팀원 <b>최현주</b></span>
+      <span>한양대학교 경영전문대학원</span>
+      <span>프로토타입 <b>v0.2 (웹 실행본)</b></span>
+    </div>
+  </header>
+
+  <nav class="stagebar" id="stageBar" aria-label="에이전트 실행 5단계">
+    <button class="stage" data-stage="1" data-state="active" type="button"><span class="n">STEP 1</span><span class="t">목표 설정</span></button>
+    <button class="stage" data-stage="2" data-state="locked" type="button"><span class="n">STEP 2</span><span class="t">실행계획 수립</span></button>
+    <button class="stage" data-stage="3" data-state="locked" type="button"><span class="n">STEP 3</span><span class="t">다단계 실행</span></button>
+    <button class="stage" data-stage="4" data-state="locked" type="button"><span class="n">STEP 4</span><span class="t">결과 점검</span></button>
+    <button class="stage" data-stage="5" data-state="locked" type="button"><span class="n">STEP 5</span><span class="t">피드백·재실행</span></button>
+  </nav>
+
+  <div class="note" style="margin-bottom:14px">
+    <b>심사위원 안내</b> — 이 페이지는 서버·로그인·설치 없이 <b>단일 HTML 파일</b>로 실행됩니다(외부 요청 0건).
+    입력하는 값은 브라우저 안에서만 계산되고 <b>저장·전송되지 않습니다.</b> 사례는 모두 합성(가상) 데이터입니다.
+  </div>
+
+  <!-- ============ STEP 1 : 목표 설정 ============ -->
+  <section class="card" id="s1">
+    <div class="card-head">
+      <h2 class="card-title"><span class="num">1</span>목표 설정 — 무엇을 확인할 것인가</h2>
+      <span class="badge">공모전 기준 ① 목표 설정</span>
+      <p class="card-sub">사례를 고르면 에이전트가 <b>사용자 요구</b>를 읽고, 검토 목표 3개와 완료 조건을 세워 확인을 요청합니다. 사람이 확정해야 다음 단계로 넘어갑니다.</p>
+    </div>
+
+    <div class="tabs" id="caseTabs" role="tablist" aria-label="검토 사례 선택">
+      <button class="tab" role="tab" data-case="c1" aria-selected="true"><span>사례 #01 · 3억 원 입금</span><span class="sub">소유권 일치 / 취득자금 1.7억 미설명</span></button>
+      <button class="tab" role="tab" data-case="c2" aria-selected="false"><span>사례 #02 · 8,500만 원 입금</span><span class="sub">모든 증빙 일치 · 정상 종결</span></button>
+      <button class="tab" role="tab" data-case="c3" aria-selected="false"><span>사례 #03 · 해외거래소 1.8억</span><span class="sub">소유권·원화출처 미제출 · 보완 대기</span></button>
+      <button class="tab" role="tab" data-case="custom" aria-selected="false"><span>＋ 직접 조건 넣기</span><span class="sub">금액·서류 여부 조절</span></button>
+    </div>
+
+    <div id="caseInput" style="margin-top:14px"></div>
+
+    <div class="kv" style="margin-top:12px;border-left:4px solid var(--teal)">
+      <div class="k">에이전트가 읽은 사용자 요구</div>
+      <div class="v" id="goalReq">—</div>
+    </div>
+
+    <div class="goal-list" id="goalList"></div>
+
+    <div class="kv" style="margin-top:10px">
+      <div class="k">완료 조건 (사람이 확인)</div>
+      <div class="d" style="margin-top:0">근거 4개 영역이 모두 <b>확인 / 미확인</b>으로 표기되고, 검토 의견서 초안의 모든 문장에 <b>[근거 ①~④]</b> 번호가 붙으면 완료. 판정 문구는 ‘권고’로만 적고 확정하지 않습니다.</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn primary btn-full" id="confirmGoal" type="button">목표 확정 → 실행계획 보기</button>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2 : 실행계획 ============ -->
+  <section class="card hidden" id="s2">
+    <div class="card-head">
+      <h2 class="card-title"><span class="num">2</span>실행계획 수립 — 어떤 순서로 확인할 것인가</h2>
+      <span class="badge">공모전 기준 ② 실행계획 수립</span>
+      <p class="card-sub">입력 자료를 먼저 훑어 <b>필요한 증빙 목록과 점검 순서</b>를 계획서로 내놓습니다. 어떤 서류가 없으면 어떤 갭이 남는지 미리 알려 주고, 사람이 순서를 바꾸거나 승인합니다.</p>
+    </div>
+
+    <div class="grid g2" style="margin-bottom:12px">
+      <div class="kv">
+        <div class="k">확인할 자료 (입력 4종)</div>
+        <div class="d" style="margin-top:0" id="planInputs">—</div>
+      </div>
+      <div class="kv">
+        <div class="k">점검 순서 선택 (사람)</div>
+        <div class="field" style="margin:8px 0 0">
+          <select id="planOrder" aria-label="점검 순서">
+            <option value="recon-first">① 자료 대조 → ② 입증 범위 분리 → ③ 갭 탐지 (기본)</option>
+            <option value="gap-first">① 갭 탐지 → ② 자료 대조 → ③ 입증 범위 분리 (누락 먼저)</option>
+          </select>
+          <div class="sm">순서를 바꾸면 실행 단계 순서가 바뀌고, 그 선택이 회차 이력에 기록됩니다.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table aria-label="실행계획">
+        <thead><tr><th>순서</th><th>할 일</th><th>사용 자료</th><th>자료가 없으면 남는 갭</th></tr></thead>
+        <tbody id="planRows"></tbody>
+      </table>
+    </div>
+
+    <div class="note" style="margin-top:12px">
+      <b>계획 단계에서 미리 알려 주는 것</b> — 이 사례는 <span id="planForecast">—</span>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn primary btn-full" id="approvePlan" type="button">계획 승인 → 다단계 실행</button>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3 : 다단계 실행 ============ -->
+  <section class="card hidden" id="s3">
+    <div class="card-head">
+      <h2 class="card-title"><span class="num">3</span>다단계 실행 — 단계별로 이어서 수행</h2>
+      <span class="badge">공모전 기준 ③ 다단계 실행</span>
+      <span class="pill info" id="pipeStatus">실행 대기</span>
+      <p class="card-sub">각 단계는 앞 단계의 결과를 입력으로 받습니다. 단계가 끝날 때마다 <b>무엇을 확인했고 무엇이 남았는지</b> 한 줄로 남깁니다.</p>
+    </div>
+    <div class="pipe" id="pipeList"></div>
+  </section>
+
+  <!-- ============ STEP 4 : 결과 점검 + 출력 ============ -->
+  <section class="hidden" id="s4wrap">
+    <section class="card" id="s4">
+      <div class="card-head">
+        <h2 class="card-title"><span class="num">4</span>결과 점검 — 스스로 네 가지를 검사</h2>
+        <span class="badge">공모전 기준 ④ 결과 점검</span>
+        <span class="pill ok" id="checkCount">0 / 4</span>
+        <p class="card-sub">초안을 내놓기 전에 <b>근거 태그·합계·입증 범위·미확인 표기</b>를 에이전트가 다시 검사합니다. 통과하지 못한 항목은 초안에 경고로 남깁니다.</p>
+      </div>
+      <div id="checkList"></div>
+    </section>
+
+    <section class="card" id="memoCard"></section>
+    <section class="card" id="scopeCard"></section>
+    <section class="card" id="reviewerCard"></section>
+  </section>
+
+  <!-- ============ STEP 5 : 피드백·재실행 ============ -->
+  <section class="card hidden" id="s5">
+    <div class="card-head">
+      <h2 class="card-title"><span class="num">5</span>피드백 반영 — 기준을 바꾸고 다시 실행</h2>
+      <span class="badge">공모전 기준 ⑤ 피드백 및 개선</span>
+      <p class="card-sub">담당자·제2검토자의 지적을 <b>규칙(판단 기준 템플릿)</b>과 <b>입력</b>에 반영해 재실행합니다. 무엇이 바뀌었는지 회차별로 기록해, 개선이 실제 결과에 반영됐는지 확인합니다.</p>
+    </div>
+
+    <div class="grid g2">
+      <div class="kv">
+        <div class="k">① 입력 보완 (추가 제출이 있었다면)</div>
+        <label class="goal" style="margin-top:8px"><input type="checkbox" id="fbWallet"><span><b>지갑·계정 소유권 증빙 추가 제출</b><span class="sm">전자서명 메시지 + 거래소 계정 내역</span></span></label>
+        <label class="goal" style="margin-top:6px"><input type="checkbox" id="fbFund"><span><b>최초 취득자금 증빙 추가 제출</b><span class="sm">증여세 신고서 · 배우자 계좌 이체 내역</span></span></label>
+      </div>
+      <div class="kv">
+        <div class="k">② 판단 기준 수정 (규칙)</div>
+        <div class="field" style="margin:8px 0 0">
+          <label for="fbThreshold">미설명 차액이 이 금액 이상이면 EDD·STR 상신 검토</label>
+          <input type="number" id="fbThreshold" step="10000000" value="100000000">
+          <div class="sm">기본 1억 원. 기준을 올리면 같은 사례도 권고가 ‘EDD(추가 확인)’로 바뀝니다.</div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="fbMemo">지적 사항 메모 (초안에 함께 남습니다)</label>
+          <input type="text" id="fbMemo" placeholder="예) 증여 진술만으로는 부족 — 증여세 신고서 확인 필요">
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn navy btn-full" id="rerun" type="button">피드백 반영해 재실행</button>
+    </div>
+
+    <h3 style="font-size:14px;margin:18px 0 4px">회차 이력 — 무엇이 바뀌었나</h3>
+    <div id="historyList"></div>
+  </section>
+
+  <!-- ============ 안내 / 초기화 ============ -->
+  <details class="guide" id="addGuide">
+    <summary>초기화 / 새 사례 추가 가이드</summary>
+    <div class="body">
+      <p style="margin:0 0 8px">이 페이지는 <b>한 개의 HTML 파일</b>입니다. 파일을 열어 아래 위치만 고치면 사례나 규칙을 바로 늘릴 수 있습니다.</p>
+      <ol>
+        <li><b>사례 추가</b> — 파일 안 <code>&lt;script&gt;</code> 첫 부분의 <code>CASES</code> 객체에 항목을 하나 더 넣고, 위쪽 <code>#caseTabs</code>에 탭 버튼을 같은 형식으로 추가합니다. (금액·서류 확인 여부·설명 문구만 채우면 됩니다.)</li>
+        <li><b>규칙 수정</b> — <code>RULES</code>의 <code>strThreshold</code>(STR 검토 기준액)와 <code>FORBIDDEN</code>(입증 범위를 넘는 금지 표현 목록)을 고칩니다.</li>
+        <li><b>처음부터 다시</b> — 아래 <b>초기화</b> 버튼을 누르면 회차·피드백이 모두 지워지고 v1 상태로 돌아갑니다.</li>
+        <li><b>화면 캡처·인쇄</b> — 브라우저 인쇄(Ctrl+P)에서 버튼이 빠지고 카드만 남습니다. 결과보고서 캡처용으로 쓰세요.</li>
+      </ol>
+      <p style="margin:0">사례 데이터는 모두 <b>합성(가상)</b>입니다. 실명·계좌번호·지갑주소·실제 금액은 넣지 마세요.</p>
+    </div>
+  </details>
+
+  <div class="btn-row" style="margin-top:0">
+    <button class="btn ghost btn-full" id="reset" type="button">↺ 초기화 (v1 상태로)</button>
+  </div>
+
+  <p class="foot">
+    TrustNexus · HY-GRAD Agentic AI Challenge Track 2 · 백홍기 · 최현주<br>
+    이 도구는 검토 의견서 <b>초안</b>을 만드는 보조 도구입니다. 최종 판단과 책임은 사람(담당자·제2검토자)에게 있습니다.<br>
+    AI 활용: 화면 구성·코드 초안 작성에 생성형 AI를 활용했고, 검토 규칙과 문구는 팀이 직접 확인했습니다.
+  </p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   TrustNexus AML 자금출처 검증 에이전트 · 독립 실행 웹버전 (v0.2)
+   - 외부 요청 없음(폰트·CDN·API 미사용), 저장 없음(서버·localStorage 미사용)
+   - 모든 계산은 브라우저 메모리에서만 수행
+   ===================================================================== */
+
+var RULES = {
+  strThreshold: 100000000,   // 미설명 차액이 이 금액 이상이면 EDD·STR 상신 검토
+  supplementDays: 7,         // 보완 요청 기한(일)
+  FORBIDDEN: [               // 온체인 근거로 단정하면 안 되는 표현
+    "온체인으로 소유권 확인",
+    "온체인상 소유자",
+    "최초 취득자금 확인완료",
+    "자금출처 확인 완료"
+  ]
+};
+
+var CASES = {
+  c1: {
+    id: "TN-AML-2026-1217-01",
+    label: "합성 사례 #01",
+    customer: "고객 A(가상) · ○○은행 *-8421",
+    claim: "업비트에서 비트코인을 매도한 3억 원이 은행 계좌로 입금되었습니다.",
+    deposit: 300000000,
+    sell: 300150000,
+    fee: 150000,
+    buy: 292500000,
+    income: 120000000,
+    onchainOk: true,
+    onchainDesc: "업비트 → 개인지갑(bc1q9m…k2, 21개월 보관) → 업비트 2.0BTC 이동 확인 (tx 8f3a…c91d / 4c1e…7a02)",
+    walletOk: true,
+    walletDesc: "지갑 소유권 전자서명 검증 일치 + 거래소 계정 본인 명의 + 신분증 대조 완료",
+    fundOk: false,
+    fundDesc: "2024년 근로소득 총급여 120,000,000원 vs 2025-02-11 매수 이체 292,500,000원 → 차액 172,500,000원 미설명 (배우자 증여 진술서만 제출, 증빙 없음)"
+  },
+  c2: {
+    id: "TN-AML-2026-1217-02",
+    label: "합성 사례 #02",
+    customer: "고객 B(가상) · ○○은행 *-3104",
+    claim: "빗썸에서 이더리움을 매도한 8,500만 원이 입금되었습니다.",
+    deposit: 85000000,
+    sell: 85050000,
+    fee: 50000,
+    buy: 72000000,
+    income: 90000000,
+    onchainOk: true,
+    onchainDesc: "빗썸 단일 계정 내 매수·보유·매도 (외부 지갑 이동 없음, 거래소 내부 원장 일치)",
+    walletOk: true,
+    walletDesc: "외부 개인지갑 미사용 · 빗썸 실명확인 입출금계정 본인 명의 일치",
+    fundOk: true,
+    fundDesc: "급여·정기적금 만기 해지 이체 90,000,000원 → 빗썸 매수 이체 72,000,000원 100% 소명"
+  },
+  c3: {
+    id: "TN-AML-2026-1217-03",
+    label: "합성 사례 #03",
+    customer: "고객 C(가상) · ○○은행 *-9917",
+    claim: "해외거래소(바이낸스)에서 보낸 코인을 업비트에서 팔아 1억 8천만 원을 받았습니다.",
+    deposit: 180000000,
+    sell: 180100000,
+    fee: 100000,
+    buy: 150000000,
+    income: 80000000,
+    onchainOk: true,
+    onchainDesc: "해외거래소 지갑 → 업비트 입금 주소(트래블룰 통과) 1.8억 상당 이동만 확인",
+    walletOk: false,
+    walletDesc: "해외거래소 송신 지갑의 본인 계정 소유 증빙(계정 프로필·출금내역서) 미제출",
+    fundOk: false,
+    fundDesc: "최초 해외거래소 입금 원화 출처 서류(카드·송금내역) 미제출"
+  }
+};
+
+var custom = { deposit: 200000000, buy: 180000000, income: 100000000, onchainOk: true, walletOk: true, fundOk: false };
+
+var S = {
+  caseKey: "c1",
+  goalsConfirmed: false,
+  planApproved: false,
+  order: "recon-first",
+  piped: false,
+  round: 1,
+  fb: { wallet: false, fund: false, threshold: 100000000, memo: "" },
+  history: [],
+  reviewChecks: {}
+};
+
+/* ---------- utilities ---------- */
+function group(s){
+  return String(s).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+function fmt(n){
+  n = Math.round(Number(n) || 0);
+  var neg = n < 0;
+  return (neg ? "-" : "") + group(Math.abs(n)) + "원";
+}
+function shortAmt(n){
+  n = Number(n) || 0;
+  if (Math.abs(n) >= 100000000) {
+    var eok = n / 100000000;
+    return (eok % 1 === 0 ? eok.toFixed(0) : eok.toFixed(1)) + "억 원";
+  }
+  if (Math.abs(n) >= 10000) return group(Math.round(n / 10000)) + "만 원";
+  return fmt(n);
+}
+function el(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function toast(msg){
+  var t = el("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  window.clearTimeout(toast._tm);
+  toast._tm = window.setTimeout(function(){ t.classList.remove("show"); }, 2200);
+}
+function setStage(n, state){
+  var b = document.querySelector('.stage[data-stage="' + n + '"]');
+  if (b) b.setAttribute("data-state", state);
+}
+
+/* ---------- case model ---------- */
+function currentCase(){
+  if (S.caseKey !== "custom") {
+    var c = CASES[S.caseKey];
+    return {
+      id: c.id, label: c.label, customer: c.customer, claim: c.claim,
+      deposit: c.deposit, sell: c.sell, fee: c.fee, buy: c.buy, income: c.income,
+      onchainOk: c.onchainOk, onchainDesc: c.onchainDesc,
+      walletOk: c.walletOk, walletDesc: c.walletDesc,
+      fundOk: c.fundOk, fundDesc: c.fundDesc
+    };
+  }
+  var dep = Number(custom.deposit) || 0;
+  var buy = Number(custom.buy) || 0;
+  var inc = Number(custom.income) || 0;
+  var diff = Math.max(0, buy - inc);
+  return {
+    id: "TN-AML-CUSTOM-01",
+    label: "직접 입력 사례",
+    customer: "테스트 고객(가상)",
+    claim: "가상자산을 매도한 대금 " + fmt(dep) + "이 은행 계좌로 입금되었습니다.",
+    deposit: dep, sell: dep + 150000, fee: 150000, buy: buy, income: inc,
+    onchainOk: custom.onchainOk,
+    onchainDesc: custom.onchainOk
+      ? "온체인 전송 기록(tx 해시)과 거래소 입출금 경로 일치 확인"
+      : "온체인 이동 경로 일부 누락 — tx 해시 미확인",
+    walletOk: custom.walletOk,
+    walletDesc: custom.walletOk
+      ? "지갑 소유권 전자서명 및 거래소 계정 본인 명의 일치"
+      : "지갑 소유권 전자서명 · 계정 증빙 미제출",
+    fundOk: custom.fundOk,
+    fundDesc: custom.fundOk
+      ? "확인된 소득·자금 " + fmt(inc) + " 대비 매수 원금 " + fmt(buy) + " 소명 일치"
+      : "확인된 소득 " + fmt(inc) + " 대비 매수 원금 " + fmt(buy) + " → 차액 " + fmt(diff) + " 출처 미설명"
+  };
+}
+
+/* feedback overlay: 추가 제출을 반영한 '이번 회차' 데이터 */
+function roundCase(){
+  var d = currentCase();
+  if (S.fb.wallet && !d.walletOk) {
+    d.walletOk = true;
+    d.walletDesc = d.walletDesc + " → [회차 " + S.round + " 반영] 추가 제출분(전자서명·계정 내역) 확인";
+  }
+  if (S.fb.fund && !d.fundOk) {
+    d.fundOk = true;
+    d.fundDesc = d.fundDesc + " → [회차 " + S.round + " 반영] 증여세 신고서·이체 내역으로 차액 소명";
+  }
+  return d;
+}
+
+function assess(d){
+  var unexplained = d.fundOk ? 0 : Math.max(0, d.buy - d.income);
+  var sumOk = (d.sell - d.fee) === d.deposit;
+  var missing = [];
+  if (!d.onchainOk) missing.push("온체인 이동 경로");
+  if (!d.walletOk) missing.push("지갑·계정 소유권");
+  if (!d.fundOk) missing.push("최초 취득자금");
+
+  var decision;
+  if (d.onchainOk && d.walletOk && d.fundOk) {
+    decision = { label: "종결 (수용)", tone: "ok",
+      reason: "4개 근거 영역이 모두 확인되어 추가 보완 없이 종결 가능. 담당자 최종 확인 후 종결." };
+  } else if (!d.walletOk) {
+    decision = { label: "1차 보완 요청 발송 (기한 " + RULES.supplementDays + "일)", tone: "warn",
+      reason: "지갑·계정 소유권이 미제출이라 보완 회신 전에는 종결할 수 없음." };
+  } else if (unexplained >= S.fb.threshold) {
+    decision = { label: "EDD·STR 상신 검토", tone: "bad",
+      reason: "미설명 차액 " + fmt(unexplained) + " ≥ 기준액 " + fmt(S.fb.threshold) + ". 추가 확인(EDD) 후 필요 시 STR 상신." };
+  } else {
+    decision = { label: "EDD (추가 확인) 진행", tone: "warn",
+      reason: "미설명 차액 " + fmt(unexplained) + " < 기준액 " + fmt(S.fb.threshold) + ". 서류 보완 후 재검토." };
+  }
+  return { unexplained: unexplained, sumOk: sumOk, missing: missing, decision: decision };
+}
+
+function claimsOf(d, a){
+  var st = function(ok, miss){ return ok ? { t: "확인완료", k: "ok" } : { t: miss, k: (miss === "불일치·미확인" ? "bad" : "warn") }; };
+  return [
+    { no: "1", title: "매도 대금과 은행 입금액이 일치한다", tag: "[근거 ①·②]",
+      scope: "별도 서류 = 매각·입금",
+      ev: "매도 " + fmt(d.sell) + " − 수수료 " + fmt(d.fee) + " = 입금 " + fmt(d.deposit) + " (" + (a.sumOk ? "합계 일치" : "차액 발생") + ")",
+      status: a.sumOk ? { t: "확인완료", k: "ok" } : { t: "불일치", k: "bad" } },
+    { no: "2", title: "코인이 지갑 간 이동한 경로가 확인된다", tag: "[근거 ③]",
+      scope: "온체인 = 이동만",
+      ev: d.onchainDesc,
+      status: st(d.onchainOk, "미확인") },
+    { no: "3", title: "송신 지갑·계정이 고객 본인 소유다", tag: "[근거 ④-a]",
+      scope: "별도 서류 = 소유권",
+      ev: d.walletDesc,
+      status: st(d.walletOk, "미확인") },
+    { no: "4", title: "최초 매수 원화의 출처가 소명된다", tag: "[근거 ④-b]",
+      scope: "별도 서류 = 최초 취득자금",
+      ev: d.fundDesc,
+      status: st(d.fundOk, "불일치·미확인") }
+  ];
+}
+
+/* ---------- renderers ---------- */
+function renderCaseInput(){
+  var box = el("caseInput");
+  if (S.caseKey === "custom") {
+    box.innerHTML =
+      '<div class="grid g3">' +
+        '<div class="field"><label for="cuDep">은행 입금액 (원)</label><input type="number" id="cuDep" step="10000000" value="' + custom.deposit + '"></div>' +
+        '<div class="field"><label for="cuBuy">최초 매수 원금 (원)</label><input type="number" id="cuBuy" step="10000000" value="' + custom.buy + '"></div>' +
+        '<div class="field"><label for="cuInc">확인된 소득·증빙 자금 (원)</label><input type="number" id="cuInc" step="10000000" value="' + custom.income + '"></div>' +
+      '</div>' +
+      '<div class="grid g2">' +
+        '<label class="goal"><input type="checkbox" id="cuChain" ' + (custom.onchainOk ? "checked" : "") + '><span><b>① 온체인 이동 경로(tx) 확인됨</b><span class="sm">블록체인 전송 기록으로 ‘이동’만 확인</span></span></label>' +
+        '<label class="goal"><input type="checkbox" id="cuSig" ' + (custom.walletOk ? "checked" : "") + '><span><b>② 지갑·계정 소유권 서명 제출됨</b><span class="sm">전자서명·계정 내역으로 소유자 확인</span></span></label>' +
+      '</div>' +
+      '<label class="goal" style="margin-top:6px"><input type="checkbox" id="cuFund" ' + (custom.fundOk ? "checked" : "") + '><span><b>③ 최초 매수 원화 자금 소명됨</b><span class="sm">소득·이체 내역으로 취득자금 확인</span></span></label>' +
+      '<div class="hint" style="margin-top:8px">값을 바꾸면 <b>목표 확정</b>을 다시 눌러 주세요.</div>';
+
+    var sync = function(){
+      custom.deposit = Number(el("cuDep").value) || 0;
+      custom.buy = Number(el("cuBuy").value) || 0;
+      custom.income = Number(el("cuInc").value) || 0;
+      custom.onchainOk = el("cuChain").checked;
+      custom.walletOk = el("cuSig").checked;
+      custom.fundOk = el("cuFund").checked;
+      renderGoalReq();
+    };
+    ["cuDep","cuBuy","cuInc"].forEach(function(id){ el(id).addEventListener("input", sync); });
+    ["cuChain","cuSig","cuFund"].forEach(function(id){ el(id).addEventListener("change", sync); });
+    return;
+  }
+
+  var c = CASES[S.caseKey];
+  box.innerHTML =
+    '<div class="kv" style="margin-bottom:10px"><div class="k">고객 진술 (검토 대상 1건)</div>' +
+      '<div class="v">“' + esc(c.claim) + '”</div>' +
+      '<div class="d">' + esc(c.customer) + ' · 문서번호 <span class="mono">' + c.id + '</span></div></div>' +
+    '<div class="grid g2">' +
+      '<div class="kv"><div class="k">[근거 ①·②] 은행 입금 / 거래소 매도</div><div class="v mono">' + fmt(c.deposit) + ' 입금</div>' +
+        '<div class="d">매도 ' + fmt(c.sell) + ' − 수수료 ' + fmt(c.fee) + '</div></div>' +
+      '<div class="kv"><div class="k">[근거 ③] 온체인 이동 경로</div><div class="v">' + (c.onchainOk ? "이동 경로 확인" : "일부 누락") + '</div>' +
+        '<div class="d">' + esc(c.onchainDesc) + '</div></div>' +
+      '<div class="kv"><div class="k">[근거 ④-a] 지갑·계정 소유권</div><div class="v" style="color:' + (c.walletOk ? "var(--teal)" : "var(--amber)") + '">' + (c.walletOk ? "확인완료" : "미제출(갭)") + '</div>' +
+        '<div class="d">' + esc(c.walletDesc) + '</div></div>' +
+      '<div class="kv"><div class="k">[근거 ④-b] 최초 취득자금</div><div class="v" style="color:' + (c.fundOk ? "var(--teal)" : "var(--red)") + '">' + (c.fundOk ? "확인완료" : "미확인") + '</div>' +
+        '<div class="d">' + esc(c.fundDesc) + '</div></div>' +
+    '</div>';
+}
+
+function renderGoalReq(){
+  var d = currentCase();
+  el("goalReq").textContent = "“" + d.claim + "” — 이 1건의 자금출처를 검토해 근거가 연결된 검토 의견서 초안을 만들어 주세요. 판정은 하지 말고, 확인된 것과 미확인을 구분해 주세요.";
+  el("goalList").innerHTML =
+    '<label class="goal"><input type="checkbox" checked><span><b>목표 1. 실제 매각인가</b><span class="sm">은행 입금액 = 거래소 매도 대금 − 수수료 인지 확인</span></span></label>' +
+    '<label class="goal"><input type="checkbox" checked><span><b>목표 2. 지갑·계정이 고객 것인가</b><span class="sm">온체인 기록은 ‘이동’만 말하므로 소유권은 별도 서류로 확인</span></span></label>' +
+    '<label class="goal"><input type="checkbox" checked><span><b>목표 3. 최초 취득자금은 어디서 왔나</b><span class="sm">매수 원화의 출처를 소득·이체 내역으로 소명</span></span></label>';
+}
+
+function renderPlan(){
+  var d = currentCase();
+  el("planInputs").innerHTML =
+    "① 은행 입금내역 · ② 거래소 매매·출금 내역 · ③ 온체인 이동 경로(tx) · ④ 증빙서류(소유권 서명 / 소득·이체 내역)";
+
+  var rows = [
+    ["①", "자료 대조 · 정규화", "① 은행 입금내역<br>② 거래소 매매·출금 내역", "합계가 맞지 않으면 매각·입금 단계부터 미확인"],
+    ["②", "입증 범위 분리", "③ 온체인 경로<br>④ 증빙서류", "서류가 없으면 소유권·취득자금이 ‘미확인’으로 남음"],
+    ["③", "갭 탐지 · 깃발", "위 4종 전체", "누락 항목이 보완 요청 목록이 됨"],
+    ["④", "주장 ↔ 근거 번호 연결", "위 4종 전체", "근거가 없는 문장은 초안에서 삭제"],
+    ["⑤", "의견서 초안 · 제외 사유 기록", "위 결과 전체", "판단 근거를 남기지 못하면 제2검토자가 재구성 불가"]
+  ];
+  if (S.order === "gap-first") {
+    rows = [rows[2], rows[0], rows[1], rows[3], rows[4]];
+  }
+  el("planRows").innerHTML = rows.map(function(r){
+    return "<tr><td class='num-cell'>" + r[0] + "</td><td><b>" + r[1] + "</b></td><td>" + r[2] + "</td><td>" + r[3] + "</td></tr>";
+  }).join("");
+
+  var a = assess(d);
+  var fc = [];
+  if (!a.sumOk) fc.push("매도·입금 합계가 맞지 않아 1단계에서 불일치로 표시됩니다");
+  if (!d.onchainOk) fc.push("온체인 이동 경로 일부가 비어 ‘이동’도 일부만 확인됩니다");
+  if (!d.walletOk) fc.push("소유권 증빙이 없어 ‘지갑이 고객 것’은 미확인으로 남습니다");
+  if (!d.fundOk) fc.push("최초 취득자금 " + fmt(a.unexplained) + "이 미설명으로 남습니다");
+  el("planForecast").textContent = fc.length ? fc.join(" · ") + "." : "네 영역이 모두 채워져 있어 추가 보완 없이 초안까지 진행됩니다.";
+}
+
+/* 실행 단계 정의 */
+var STEP_DEF = {
+  recon: {
+    name: "자료 대조 · 정규화",
+    desc: "은행 입금액과 거래소 매도·수수료 정산 차액을 계산합니다.",
+    live: function(d, a){
+      return "매도 " + fmt(d.sell) + " − 수수료 " + fmt(d.fee) + " = " + fmt(d.sell - d.fee) + " → 입금 " + fmt(d.deposit) +
+        (a.sumOk ? " (일치)" : " (불일치 — 차액 " + fmt(Math.abs(d.sell - d.fee - d.deposit)) + ")");
+    }
+  },
+  scope: {
+    name: "입증 범위 분리 (핵심 규칙)",
+    desc: "온체인 기록은 ‘이동만’으로 잠그고, 소유권·취득자금은 별도 서류로 분리합니다.",
+    live: function(){ return "4개 영역 라벨 고정 — 온체인=이동 / 별도서류=소유권·최초 취득자금. 온체인 근거로 소유권·취득자금을 단정하지 않습니다."; }
+  },
+  gap: {
+    name: "갭 탐지 · 깃발",
+    desc: "누락 서류와 금액 불일치를 찾아 보완 목록으로 만듭니다.",
+    live: function(d, a){
+      if (!a.missing.length) return "미확인 항목 0건 — 보완 요청 없음";
+      return "미확인 " + a.missing.length + "건 — " + a.missing.join(" · ") + (a.unexplained ? " / 미설명 차액 " + fmt(a.unexplained) : "");
+    }
+  },
+  link: {
+    name: "주장 ↔ 근거 번호 연결",
+    desc: "의견서 문장마다 [근거 ①~④] 태그와 입증 범위를 붙입니다.",
+    live: function(d, a){ return "주장 4건에 근거 태그 4개 부착 · 확인완료 " + (4 - a.missing.length - (a.sumOk ? 0 : 1)) + "건 / 미확인 " + a.missing.length + "건"; }
+  },
+  memo: {
+    name: "의견서 초안 · 제외 사유 기록",
+    desc: "확인·미확인과 제외 사유를 남겨 사람의 판단 재료를 만듭니다.",
+    live: function(d, a){ return "권고: " + a.decision.label + " · 제외 사유 " + (a.missing.length + (a.sumOk ? 0 : 1)) + "건 기록"; }
+  }
+};
+
+function orderOf(){
+  return S.order === "gap-first"
+    ? ["gap", "recon", "scope", "link", "memo"]
+    : ["recon", "scope", "gap", "link", "memo"];
+}
+
+function renderPipe(activeIdx, finished){
+  var d = roundCase();
+  var a = assess(d);
+  var order = orderOf();
+  el("pipeList").innerHTML = order.map(function(key, i){
+    var def = STEP_DEF[key];
+    var cls = "step";
+    var badge = '<span class="pill mute">대기</span>';
+    if (finished) { cls += " done"; badge = '<span class="pill ok">완료</span>'; }
+    else if (i < activeIdx) { cls += " done"; badge = '<span class="pill ok">완료</span>'; }
+    else if (i === activeIdx) { cls += " running"; badge = '<span class="pill info">수행 중…</span>'; }
+    return '<div class="' + cls + '">' +
+      '<div class="step-top"><span class="step-name">' + (i + 1) + '. ' + def.name + '</span>' + badge + '</div>' +
+      '<p class="step-desc">' + def.desc + '</p>' +
+      '<p class="step-live">▸ ' + esc(def.live(d, a)) + '</p>' +
+      '</div>';
+  }).join("");
+}
+
+function renderChecks(d, a, claims){
+  var checks = [];
+  var tagged = claims.filter(function(c){ return c.tag && c.tag.indexOf("근거") >= 0; }).length;
+  checks.push({
+    ok: tagged === claims.length,
+    title: "① 모든 주장에 근거 번호가 붙었는가",
+    detail: "주장 " + claims.length + "건 / 근거 태그 " + tagged + "건 — " + (tagged === claims.length ? "전 문장 연결" : "태그 누락")
+  });
+  checks.push({
+    ok: a.sumOk,
+    title: "② 매도 대금 − 수수료 = 입금액 인가",
+    detail: fmt(d.sell) + " − " + fmt(d.fee) + " = " + fmt(d.sell - d.fee) + " / 입금 " + fmt(d.deposit) + (a.sumOk ? " → 일치" : " → 차액 " + fmt(Math.abs(d.sell - d.fee - d.deposit)))
+  });
+
+  /* 금지 표현 스캔: 이번 회차 초안 텍스트에 대해 실제로 검사 */
+  var memoText = buildMemoText(d, a, claims);
+  var hits = RULES.FORBIDDEN.filter(function(p){ return memoText.indexOf(p) >= 0; });
+  checks.push({
+    ok: hits.length === 0,
+    title: "③ 온체인 근거로 소유권·취득자금을 단정하지 않았는가",
+    detail: "금지 표현 " + RULES.FORBIDDEN.length + "종 스캔 → 위반 " + hits.length + "건" + (hits.length ? " (" + hits.join(", ") + ")" : " (온체인은 ‘이동’으로만 표기)")
+  });
+
+  var labeled = claims.filter(function(c){ return c.status && c.status.t; }).length;
+  var unknown = claims.filter(function(c){ return c.status.k !== "ok"; }).length;
+  checks.push({
+    ok: labeled === claims.length,
+    title: "④ 확정과 미확인을 구분해 표기했는가",
+    detail: "확인완료 " + (claims.length - unknown) + "건 / 미확인·불일치 " + unknown + "건 — 모든 문장에 상태 표기"
+  });
+
+  var pass = checks.filter(function(c){ return c.ok; }).length;
+  el("checkCount").textContent = pass + " / 4";
+  el("checkCount").className = "pill " + (pass === 4 ? "ok" : (pass >= 3 ? "warn" : "bad"));
+  el("checkList").innerHTML = checks.map(function(c){
+    var m = c.ok ? "✓" : "!";
+    return '<div class="check"><span class="mark ' + (c.ok ? "ok" : "warn") + '">' + m + '</span>' +
+      '<span><b>' + c.title + '</b><span class="sm">' + esc(c.detail) + '</span></span></div>';
+  }).join("");
+  return pass;
+}
+
+function buildMemoText(d, a, claims){
+  var lines = [];
+  lines.push("[자금출처 검토 의견서 초안 · " + d.id + "]");
+  lines.push("대상: " + d.customer);
+  lines.push("고객 진술: " + d.claim);
+  claims.forEach(function(c){
+    lines.push(c.tag + " " + c.title + " — " + c.ev + " [" + c.status.t + " / 입증 범위: " + c.scope + "]");
+  });
+  lines.push("▶ 권고(사람이 최종 판단): " + a.decision.label);
+  lines.push("▶ 사유: " + a.decision.reason);
+  lines.push("▶ 제외 사유: " + excludeNote(d, a));
+  if (S.fb.memo) lines.push("▶ 피드백 메모: " + S.fb.memo);
+  lines.push("※ 이 문서는 검토 초안이며, 적합·부적합 판정은 담당자가 합니다.");
+  return lines.join("\n");
+}
+
+function excludeNote(d, a){
+  if (!a.missing.length && a.sumOk) return "제외 항목 없음 — 4개 영역 모두 근거 연결 완료.";
+  var parts = [];
+  if (!d.onchainOk) parts.push("온체인 이동 경로 일부");
+  if (!d.walletOk) parts.push("지갑·계정 소유권");
+  if (!d.fundOk) parts.push("최초 취득자금(" + fmt(a.unexplained) + ")");
+  return parts.join(", ") + "은(는) ‘확인 완료’ 범위에서 제외하고 미확인으로 기록합니다.";
+}
+
+function renderOutput(){
+  var d = roundCase();
+  var a = assess(d);
+  var claims = claimsOf(d, a);
+
+  el("memoCard").innerHTML =
+    '<div class="card-head">' +
+      '<h2 class="card-title">📄 출력 — 근거 연결형 검토 의견서 초안</h2>' +
+      '<span class="pill ' + a.decision.tone + '">' + a.decision.label + '</span>' +
+      '<p class="card-sub">문서번호 <span class="mono">' + d.id + '</span> · 회차 v' + S.round + ' · 모든 문장에 근거 번호와 입증 범위가 붙습니다.</p>' +
+    '</div>' +
+    claims.map(function(c){
+      return '<div class="claim">' +
+        '<div class="claim-t"><span class="tagbox">' + c.tag + '</span> ' + c.no + ') ' + c.title + '</div>' +
+        '<div class="claim-e">' + esc(c.ev) + '</div>' +
+        '<div class="claim-m"><span class="claim-scope">입증 범위: ' + c.scope + '</span>' +
+        '<span class="pill ' + c.status.k + '">' + c.status.t + '</span></div></div>';
+    }).join("") +
+    '<div class="kv" style="margin-top:10px;border-left:4px solid var(--navy2)">' +
+      '<div class="k">담당자 판단 권고 · 제외 사유</div>' +
+      '<div class="v" style="margin-bottom:3px">권고: ' + a.decision.label + '</div>' +
+      '<div class="d">' + esc(a.decision.reason) + '</div>' +
+      '<div class="d">제외: ' + esc(excludeNote(d, a)) + '</div>' +
+    '</div>' +
+    '<div class="btn-row">' +
+      '<button class="btn sm" type="button" id="btnMemoText">의견서 텍스트 펼치기</button>' +
+      '<button class="btn sm" type="button" id="btnReqText">보완 요청 문구 펼치기</button>' +
+      '<button class="btn sm" type="button" id="btnSaveTxt">TXT 파일로 저장</button>' +
+    '</div>' +
+    '<pre class="text hidden" id="textBox"></pre>';
+
+  el("scopeCard").innerHTML =
+    '<div class="card-head">' +
+      '<h2 class="card-title">🛡️ 입증 범위 분리 규칙 — 오판 방지</h2>' +
+      '<span class="pill info">핵심 설계 원칙</span>' +
+    '</div>' +
+    '<div class="scope">' +
+      '<div class="scope-box chain"><h4>온체인이 입증하는 것 = ‘이동’만</h4>' +
+        '<p>블록체인 전송 기록(tx)은 지갑 A에서 B로 코인이 옮겨졌다는 사실만 확인합니다. 돈의 성격이나 지갑 주인이 누구인지는 이 기록으로 판정하지 않습니다.</p></div>' +
+      '<div class="scope-box doc"><h4>별도 서류로 입증 = ‘소유권·취득자금’</h4>' +
+        '<p>지갑 소유권은 전자서명·계정 내역으로, 최초 매수 원화는 소득·이체 내역으로 따로 확인하며, 없으면 ‘미확인’으로 남깁니다.</p></div>' +
+    '</div>' +
+    '<div class="table-scroll" style="margin-top:12px">' +
+      '<table aria-label="잘못된 서술과 올바른 서술"><thead><tr><th>흔한 오류 서술</th><th>이 에이전트의 서술</th></tr></thead>' +
+      '<tbody>' +
+        '<tr><td>“온체인으로 확인되어 자금출처가 검증되었습니다.”</td><td>“코인 <b>이동</b>은 확인됨. <b>취득자금</b>은 별도 서류로 확인 필요(현재 미확인).”</td></tr>' +
+        '<tr><td>“거래소 지갑에서 출금되었으므로 본인 자금입니다.”</td><td>“송신 지갑의 <b>소유권 증빙</b>이 제출되어야 본인 계정으로 확인됩니다.”</td></tr>' +
+        '<tr><td>“서류 미제출 건은 이상 없음으로 종결.”</td><td>“미제출 항목은 <b>미확인으로 기록</b>하고 확인 범위에서 제외합니다.”</td></tr>' +
+      '</tbody></table></div>';
+
+  var checks = [
+    ["chk1", "의견서만 읽고 담당자와 같은 결론(종결 / 보완 / EDD·STR)에 도달할 수 있다"],
+    ["chk2", "모든 주장에 [근거 ①~④] 위치가 있어 원천 자료를 바로 찾을 수 있다"],
+    ["chk3", "온체인 이동과 소유권·최초 취득자금을 혼동하지 않고 구분했다"],
+    ["chk4", "미확인 항목과 제외 사유가 누락 없이 기록되어 있다"]
+  ];
+  el("reviewerCard").innerHTML =
+    '<div class="card-head">' +
+      '<h2 class="card-title">✅ 제2검토자 판단 재구성 체크</h2>' +
+      '<span class="pill ok" id="rvCount">0 / 4</span>' +
+      '<p class="card-sub">이 초안만 보고 제2검토자가 같은 결론에 도달하는지 스스로 확인합니다. (측정 지표 2번)</p>' +
+    '</div>' +
+    checks.map(function(c){
+      return '<label class="review"><input type="checkbox" data-rv="' + c[0] + '" ' + (S.reviewChecks[c[0]] ? "checked" : "") + '><span>' + c[1] + '</span></label>';
+    }).join("");
+
+  document.querySelectorAll("[data-rv]").forEach(function(cb){
+    cb.addEventListener("change", function(){
+      S.reviewChecks[cb.getAttribute("data-rv")] = cb.checked;
+      var n = Object.keys(S.reviewChecks).filter(function(k){ return S.reviewChecks[k]; }).length;
+      el("rvCount").textContent = n + " / 4";
+    });
+  });
+  var n0 = Object.keys(S.reviewChecks).filter(function(k){ return S.reviewChecks[k]; }).length;
+  el("rvCount").textContent = n0 + " / 4";
+
+  el("btnMemoText").addEventListener("click", function(){
+    var box = el("textBox");
+    if (box.dataset.kind === "memo" && !box.classList.contains("hidden")) { box.classList.add("hidden"); return; }
+    box.dataset.kind = "memo";
+    box.textContent = buildMemoText(d, a, claims);
+    box.classList.remove("hidden");
+  });
+  el("btnReqText").addEventListener("click", function(){
+    var box = el("textBox");
+    if (box.dataset.kind === "req" && !box.classList.contains("hidden")) { box.classList.add("hidden"); return; }
+    box.dataset.kind = "req";
+    box.textContent = buildRequestText(d, a);
+    box.classList.remove("hidden");
+  });
+  el("btnSaveTxt").addEventListener("click", function(){
+    saveText("TrustNexus_검토의견서_초안_" + d.id + "_v" + S.round + ".txt",
+      buildMemoText(d, a, claims) + "\n\n" + buildRequestText(d, a));
+  });
+
+  return { d: d, a: a, claims: claims };
+}
+
+function buildRequestText(d, a){
+  var need = [];
+  if (!d.onchainOk) need.push("① 온체인 이동 경로 확인용 트랜잭션 해시(tx) 전체");
+  if (!d.walletOk) need.push("② 지갑·해외거래소 계정이 본인 소유임을 확인할 수 있는 자료(전자서명 메시지 또는 계정 프로필·출금내역서)");
+  if (!d.fundOk) need.push("③ 최초 가상자산 매수 원화의 출처 증빙(급여 원천징수영수증, 예·적금 해지 내역, 증여세 신고서 및 이체 내역 등)");
+  if (!need.length) return "[보완 요청 안내]\n현재 추가 보완이 필요한 항목이 없습니다. 확인된 근거로 검토를 종결할 수 있습니다.";
+  return "[자금출처 보완 요청 안내]\n" +
+    "입금 " + fmt(d.deposit) + " 건의 자금출처 확인을 위해 아래 자료의 제출을 부탁드립니다. (회신 기한 " + RULES.supplementDays + "일)\n" +
+    need.join("\n") +
+    "\n※ 제출 자료는 확인 범위 기록에만 사용하며, 미제출 항목은 ‘미확인’으로 기록됩니다.";
+}
+
+function saveText(filename, text){
+  try {
+    var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast("TXT 파일로 저장했습니다");
+  } catch (e) {
+    toast("저장이 막힌 환경입니다 — 텍스트를 길게 눌러 복사하세요");
+  }
+}
+
+function renderHistory(){
+  var box = el("historyList");
+  if (!S.history.length) {
+    box.innerHTML = '<div class="hint">아직 회차 기록이 없습니다. 위에서 피드백을 반영하고 <b>재실행</b>하면 v1과 비교해 기록됩니다.</div>';
+    return;
+  }
+  box.innerHTML = S.history.map(function(h){
+    return '<div class="ver"><span class="vn">v' + h.round + '</span><div style="min-width:0">' +
+      '<div><b>' + h.label + '</b> <span class="pill ' + h.tone + '" style="margin-left:4px">' + h.decision + '</span></div>' +
+      '<div class="vd">' + esc(h.changed) + '</div></div></div>';
+  }).join("");
+}
+
+/* ---------- flow ---------- */
+function lockFrom(n){
+  for (var i = n; i <= 5; i++) setStage(i, "locked");
+}
+
+function confirmGoal(){
+  var d = currentCase();
+  S.goalsConfirmed = true;
+  setStage(1, "done");
+  setStage(2, "active");
+  lockFrom(3);
+  el("s2").classList.remove("hidden");
+  renderPlan();
+  toast("목표 3개를 확정했습니다 — 실행계획을 확인하세요");
+  el("s2").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function approvePlan(){
+  S.planApproved = true;
+  setStage(2, "done");
+  setStage(3, "active");
+  lockFrom(4);
+  el("s3").classList.remove("hidden");
+  el("s4wrap").classList.add("hidden");
+  el("s5").classList.add("hidden");
+  el("pipeStatus").textContent = "실행 중";
+  el("pipeStatus").className = "pill info";
+  el("s3").scrollIntoView({ behavior: "smooth", block: "start" });
+
+  var i = 0;
+  renderPipe(0, false);
+  window.clearInterval(approvePlan._tm);
+  approvePlan._tm = window.setInterval(function(){
+    i++;
+    if (i < 5) {
+      renderPipe(i, false);
+    } else {
+      window.clearInterval(approvePlan._tm);
+      renderPipe(5, true);
+      el("pipeStatus").textContent = "실행 완료";
+      el("pipeStatus").className = "pill ok";
+      finishRun();
+    }
+  }, 620);
+}
+
+function finishRun(){
+  var out = renderOutput();
+  var pass = renderChecks(out.d, out.a, out.claims);
+  el("s4wrap").classList.remove("hidden");
+  setStage(3, "done");
+  setStage(4, "done");
+  setStage(5, "active");
+  el("s5").classList.remove("hidden");
+  el("s5").style.display = "";
+
+  /* v1 기록 */
+  S.history.push({
+    round: S.round,
+    label: S.round === 1 ? "최초 실행 (기본 규칙)" : "피드백 반영 재실행",
+    decision: out.a.decision.label,
+    tone: out.a.decision.tone,
+    changed: S.round === 1
+      ? "입력: " + out.d.label + " · 규칙: 미설명 차액 " + fmt(S.fb.threshold) + " 이상 → EDD·STR 검토 · 점검 " + pass + "/4 통과"
+      : (S.lastChange || "변경 없음")
+  });
+  renderHistory();
+  el("s4wrap").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function rerun(){
+  var d0 = roundCase();
+  var a0 = assess(d0);
+  var before = a0.decision.label;
+
+  S.fb.wallet = el("fbWallet").checked;
+  S.fb.fund = el("fbFund").checked;
+  S.fb.memo = el("fbMemo").value.trim();
+  var th = Number(el("fbThreshold").value);
+  if (th > 0) S.fb.threshold = th;
+  else { el("fbThreshold").value = S.fb.threshold; RULES.strThreshold = S.fb.threshold; }
+
+  var d1 = roundCase();
+  var a1 = assess(d1);
+  var parts = [];
+  if (S.fb.wallet && !currentCase().walletOk) parts.push("소유권 증빙 추가 제출 반영");
+  if (S.fb.fund && !currentCase().fundOk) parts.push("취득자금 증빙 추가 제출 반영");
+  if (a1.decision.label !== before) parts.push("판단 기준 " + fmt(S.fb.threshold) + " → 권고 " + before + " ⇒ " + a1.decision.label);
+  else parts.push("권고 유지(" + a1.decision.label + ") — 기준액 " + fmt(S.fb.threshold));
+  if (S.fb.memo) parts.push("메모: " + S.fb.memo);
+
+  S.round++;
+  S.lastChange = "입력·규칙: " + parts.join(" · ");
+  approvePlan();
+}
+
+function resetAll(silent){
+  S.goalsConfirmed = false; S.planApproved = false; S.round = 1; S.piped = false;
+  S.fb = { wallet: false, fund: false, threshold: RULES.strThreshold, memo: "" };
+  S.history = []; S.reviewChecks = {};
+  el("fbWallet").checked = false; el("fbFund").checked = false;
+  el("fbThreshold").value = RULES.strThreshold; el("fbMemo").value = "";
+  el("s2").classList.add("hidden");
+  el("s3").classList.add("hidden");
+  el("s4wrap").classList.add("hidden");
+  el("s5").classList.add("hidden");
+  el("pipeStatus").textContent = "실행 대기";
+  el("pipeStatus").className = "pill info";
+  el("pipeList").innerHTML = "";
+  setStage(1, "active");
+  lockFrom(2);
+  renderHistory();
+  if (!silent) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    toast("초기화했습니다 (v1 상태)");
+  }
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click", function(){
+    document.querySelectorAll(".tab").forEach(function(b){ b.setAttribute("aria-selected", "false"); });
+    t.setAttribute("aria-selected", "true");
+    var changed = S.caseKey !== t.getAttribute("data-case");
+    S.caseKey = t.getAttribute("data-case");
+    resetAll(true);
+    if (changed) toast("사례를 바꿨습니다 — 목표 확정부터 다시 진행하세요");
+    renderCaseInput();
+    renderGoalReq();
+  });
+});
+
+document.querySelectorAll(".stage").forEach(function(b){
+  b.addEventListener("click", function(){
+    var n = Number(b.getAttribute("data-stage"));
+    var target = { 1: "s1", 2: "s2", 3: "s3", 4: "s4wrap", 5: "s5" }[n];
+    var node = el(target);
+    if (!node || (node.classList.contains("hidden") && n !== 1)) { toast("앞 단계를 먼저 완료하면 열립니다"); return; }
+    node.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+});
+
+el("planOrder").addEventListener("change", function(){
+  S.order = el("planOrder").value;
+  renderPlan();
+  toast("점검 순서를 바꿨습니다 — 계획 승인 시 이 순서로 실행합니다");
+});
+
+el("confirmGoal").addEventListener("click", confirmGoal);
+el("approvePlan").addEventListener("click", approvePlan);
+el("rerun").addEventListener("click", rerun);
+el("reset").addEventListener("click", function(){ resetAll(); });
+
+/* init */
+renderCaseInput();
+renderGoalReq();
+renderHistory();
+lockFrom(2);
+</script>
+</body>
+</html>
