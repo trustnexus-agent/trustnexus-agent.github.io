@@ -3,266 +3,564 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="TrustNexus — 가상자산 매각 대금 입금 1건의 자금출처 검토를 돕는 근거 연결형 검토 의견서 에이전트. HY-GRAD Agentic AI Challenge Track 2.">
-<meta name="color-scheme" content="light">
-<title>TrustNexus AML 자금출처 검증 에이전트 · 실행 웹버전</title>
+<meta name="description" content="TrustNexus v2 — 실제 TXID 실시간 온체인 추적(BTC·ETH·TRON) + B2B AML 검토 의견서 초안 생성 에이전트. HY-GRAD Agentic AI Challenge Track 2.">
+<meta name="color-scheme" content="dark">
+<!-- Open Graph / KakaoTalk · SNS 공유용 -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="TrustNexus" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:title" content="TrustNexus v2 — 가상자산 자금출처 검증 AI 에이전트" />
+<meta property="og:description" content="실시간 BTC·ETH·TRON TXID 온체인 추적 및 근거 연결형 AML 검토 의견서 초안 생성" />
+<meta property="og:url" content="https://trustnexus-agent.github.io/" />
+<meta property="og:image" content="https://trustnexus-agent.github.io/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="TrustNexus v2 — 가상자산 자금출처 검증 에이전트" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="TrustNexus v2 — 가상자산 자금출처 검증 AI 에이전트" />
+<meta name="twitter:description" content="실시간 BTC·ETH·TRON TXID 온체인 추적 및 근거 연결형 AML 검토 의견서 초안 생성" />
+<meta name="twitter:image" content="https://trustnexus-agent.github.io/og-image.png" />
+<title>TrustNexus v2 · 실시간 TXID 온체인 추적 · AML 검토 에이전트</title>
 <style>
-  :root{
-    --bg:#F4F6FA; --surface:#FFFFFF; --surface2:#F8FAFC;
-    --ink:#0F172A; --muted:#475569; --line:#E2E8F0;
-    --navy:#13294B; --navy2:#1E3A6D;
-    --teal:#0F766E; --teal-bg:#CCFBF1; --teal-line:#99F6E4;
-    --amber:#B45309; --amber-bg:#FEF3C7;
-    --red:#B91C1C; --red-bg:#FEE2E2;
-    --blue:#1D4ED8; --blue-bg:#DBEAFE;
-    --radius:14px; --shadow:0 2px 10px rgba(15,23,42,.06);
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0;background:var(--bg);color:var(--ink);
-    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Roboto,sans-serif;
-    font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%;
-  }
-  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums}
-  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px calc(48px + env(safe-area-inset-bottom))}
-  .skip{position:absolute;left:-9999px}
-  .skip:focus{left:12px;top:12px;z-index:99;background:#fff;padding:8px 12px;border-radius:8px}
+/* =====================================================================
+   TrustNexus v2 · AML Review Agent — Dark Navy Compliance Dashboard
+   ===================================================================== */
+:root{
+  --bg:#070D1A; --bg2:#0A1324;
+  --panel:#0E1A30; --panel2:#12213C; --panel3:#162845;
+  --line:rgba(126,160,214,.18); --line2:rgba(126,160,214,.32);
+  --ink:#E8F0FC; --muted:#94A8C6; --dim:#6E83A3;
+  --cyan:#35E0C4; --cyan-bg:rgba(53,224,196,.12); --cyan-line:rgba(53,224,196,.42);
+  --blue:#5B9BFF; --blue-bg:rgba(91,155,255,.14);
+  --amber:#FBBF24; --amber-bg:rgba(251,191,36,.13);
+  --red:#FF7A7A; --red-bg:rgba(255,122,122,.13);
+  --green:#3EE08F; --green-bg:rgba(62,224,143,.12);
+  --violet:#A78BFA; --violet-bg:rgba(167,139,250,.13);
+  --radius:16px;
+  --shadow:0 12px 34px rgba(0,0,0,.32);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);
+  background:
+    radial-gradient(1100px 540px at 88% -8%, rgba(53,224,196,.10), transparent 62%),
+    radial-gradient(1000px 520px at -8% 6%, rgba(91,155,255,.12), transparent 58%),
+    var(--bg);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Roboto,sans-serif;
+  font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%;
+  min-height:100vh;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(126,160,214,.045) 1px, transparent 1px),linear-gradient(90deg, rgba(126,160,214,.045) 1px, transparent 1px);
+  background-size:46px 46px;
+  mask-image:radial-gradient(1000px 600px at 50% 0%, #000 0%, transparent 80%);
+  -webkit-mask-image:radial-gradient(1000px 600px at 50% 0%, #000 0%, transparent 80%);
+}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 18px calc(46px + env(safe-area-inset-bottom));position:relative;z-index:1}
+.skip{position:absolute;left:-9999px}
+.hidden{display:none !important}
 
-  /* ===== Header ===== */
-  .hero{
-    background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);
-    color:#fff;border-radius:20px;padding:26px 26px 22px;margin-bottom:16px;
-    box-shadow:0 10px 26px rgba(19,41,75,.22);position:relative;overflow:hidden;
-  }
-  .hero:after{
-    content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;
-    border-radius:50%;background:rgba(15,118,110,.28);
-  }
-  .hero-badge{
-    display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.02em;
-    background:rgba(255,255,255,.15);color:#E2E8F0;padding:5px 11px;border-radius:999px;margin-bottom:12px;
-  }
-  .hero-badge i{width:7px;height:7px;border-radius:50%;background:#5EEAD4;display:inline-block}
-  .hero h1{margin:0 0 8px;font-size:27px;line-height:1.28;font-weight:800;letter-spacing:-.02em}
-  .hero h1 span{color:#5EEAD4}
-  .hero p{margin:0;font-size:14px;color:#CBD5E1;max-width:64ch}
-  .hero-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:12.5px;color:#94A3B8}
-  .hero-meta b{color:#E2E8F0;font-weight:700}
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:60;background:rgba(7,13,26,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#35E0C4 0%,#2F7BFF 100%);display:flex;align-items:center;justify-content:center;color:#04101f;font-weight:900;font-size:17px;flex:none;box-shadow:0 4px 16px rgba(53,224,196,.35)}
+.brand-name{font-weight:800;font-size:16.5px;letter-spacing:-.01em;line-height:1.15}
+.brand-sub{font-size:10.5px;color:var(--dim);letter-spacing:.08em;font-weight:700}
+.mode-tabs{display:flex;gap:4px;margin-left:auto;background:rgba(255,255,255,.04);padding:4px;border-radius:12px;border:1px solid var(--line)}
+.mode-tab{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:.15s}
+.mode-tab:hover{color:var(--ink)}
+.mode-tab.on{background:linear-gradient(135deg,rgba(53,224,196,.22),rgba(47,123,255,.24));border-color:var(--cyan-line);color:#fff;box-shadow:0 2px 12px rgba(53,224,196,.14)}
+.mode-tab .live-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);display:inline-block;box-shadow:0 0 0 3px rgba(53,224,196,.18);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.top-chip{font-size:11px;font-weight:800;color:var(--cyan);background:var(--cyan-bg);border:1px solid var(--cyan-line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.topnote{max-width:1180px;margin:12px auto 0;padding:0 18px;position:relative;z-index:1}
+.topnote-in{font-size:12px;color:var(--muted);border:1px solid var(--line);background:rgba(14,26,48,.6);border-radius:12px;padding:9px 13px;line-height:1.55}
+.topnote-in b{color:var(--cyan)}
 
-  /* ===== Stage bar ===== */
-  .stagebar{
-    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;
-    margin:0 0 18px;position:sticky;top:0;z-index:20;
-    background:rgba(244,246,250,.94);backdrop-filter:blur(6px);padding:8px 0;
-  }
-  .stage{
-    appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);
-    border-radius:12px;padding:9px 8px;font:inherit;text-align:left;cursor:pointer;
-    display:flex;flex-direction:column;gap:2px;min-width:0;transition:.15s;
-  }
-  .stage .n{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.04em}
-  .stage .t{font-size:12.5px;font-weight:700;line-height:1.3;word-break:keep-all}
-  .stage[data-state="active"]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 4px 14px rgba(19,41,75,.24)}
-  .stage[data-state="active"] .n{color:#5EEAD4}
-  .stage[data-state="done"]{border-color:var(--teal-line);background:#F0FDFA}
-  .stage[data-state="done"] .n{color:var(--teal)}
-  .stage[data-state="locked"]{opacity:.55}
+/* ===== Hero (live) ===== */
+.hero-live{background:linear-gradient(135deg,#0F2044 0%,#122B56 48%,#0B2A3E 100%);border:1px solid rgba(91,155,255,.25);color:#fff;border-radius:20px;padding:26px 26px 22px;margin-bottom:14px;box-shadow:0 14px 40px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.hero-live:after{content:"";position:absolute;right:-90px;top:-110px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle, rgba(53,224,196,.28) 0%, transparent 68%)}
+.hero-live:before{content:"";position:absolute;left:-60px;bottom:-120px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle, rgba(91,155,255,.22) 0%, transparent 68%)}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.08em;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);color:#D7E6FF;padding:5px 11px;border-radius:999px;margin-bottom:12px;position:relative;z-index:1}
+.hero-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 3px rgba(53,224,196,.22);animation:pulse 1.8s infinite}
+.hero-live h1{margin:0 0 8px;font-size:30px;line-height:1.24;font-weight:800;letter-spacing:-.025em;position:relative;z-index:1}
+.hero-live h1 span{color:var(--cyan)}
+.hero-live p{margin:0;font-size:14px;color:#C4D4EC;max-width:76ch;position:relative;z-index:1;line-height:1.6}
+.hero-live p b{color:#fff}
+.hero-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px;position:relative;z-index:1}
+.hchip{font-size:11px;font-weight:700;color:#B9CCE8;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:999px;padding:4px 10px}
+.hchip.cyan{color:var(--cyan);border-color:var(--cyan-line);background:var(--cyan-bg)}
 
-  /* ===== Generic card ===== */
-  .card{
-    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-    padding:18px;margin:0 0 14px;box-shadow:var(--shadow);min-width:0;scroll-margin-top:78px;
-  }
-  .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-  .card-title{margin:0;font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
-  .card-title .num{
-    display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;
-    background:var(--navy);color:#fff;font-size:12.5px;font-weight:800;flex:none;
-  }
-  .card-sub{margin:2px 0 0;font-size:12.5px;color:var(--muted);flex-basis:100%}
-  .badge{font-size:11px;font-weight:800;color:var(--teal);background:var(--teal-bg);padding:3px 9px;border-radius:999px;white-space:nowrap}
-  .pill{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
-  .pill.ok{background:var(--teal-bg);color:var(--teal)}
-  .pill.warn{background:var(--amber-bg);color:var(--amber)}
-  .pill.bad{background:var(--red-bg);color:var(--red)}
-  .pill.info{background:var(--blue-bg);color:var(--blue)}
-  .pill.mute{background:var(--line);color:var(--muted)}
-  .hint{font-size:12.5px;color:var(--muted);margin:0}
-  .note{
-    border-left:3px solid var(--navy2);background:var(--surface2);border-radius:0 10px 10px 0;
-    padding:10px 13px;font-size:12.5px;color:var(--muted);
-  }
-  .note b{color:var(--ink)}
+/* ===== Hero (case mode – v1 style, dark) ===== */
+.hero{background:linear-gradient(135deg,#13294B 0%,#1E3A6D 100%);border:1px solid rgba(91,155,255,.25);color:#fff;border-radius:20px;padding:24px 24px 20px;margin-bottom:14px;box-shadow:0 12px 34px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:rgba(15,118,110,.35)}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.02em;background:rgba(255,255,255,.14);color:#E2E8F0;padding:5px 11px;border-radius:999px;margin-bottom:10px;position:relative;z-index:1}
+.hero-badge i{width:7px;height:7px;border-radius:50%;background:#5EEAD4;display:inline-block}
+.hero h1{margin:0 0 8px;font-size:26px;line-height:1.28;font-weight:800;letter-spacing:-.02em;position:relative;z-index:1}
+.hero h1 span{color:#5EEAD4}
+.hero p{margin:0;font-size:14px;color:#CBD5E1;max-width:68ch;position:relative;z-index:1}
+.hero p b{color:#fff}
+.hero-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:12.5px;color:#94A3B8;position:relative;z-index:1}
+.hero-meta b{color:#E2E8F0;font-weight:700}
 
-  /* ===== Tabs ===== */
-  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
-  .tab{
-    flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
-    border-radius:12px;padding:10px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
-    display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;transition:.15s;
-  }
-  .tab .sub{font-size:11.5px;font-weight:500;color:var(--muted)}
-  .tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
-  .tab[aria-selected="true"] .sub{color:#CBD5E1}
+/* ===== Stage bar (v1) ===== */
+.stagebar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.stage{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:9px 8px;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;transition:.15s}
+.stage .n{font-size:11px;font-weight:800;color:var(--dim);letter-spacing:.04em}
+.stage .t{font-size:12.5px;font-weight:700;line-height:1.3;word-break:keep-all}
+.stage[data-state="active"]{background:linear-gradient(135deg,#1B3A6B,#0F5C57);border-color:var(--cyan-line);color:#fff;box-shadow:0 4px 16px rgba(53,224,196,.18)}
+.stage[data-state="active"] .n{color:var(--cyan)}
+.stage[data-state="done"]{border-color:var(--cyan-line);background:rgba(53,224,196,.08)}
+.stage[data-state="done"] .n{color:var(--cyan)}
+.stage[data-state="locked"]{opacity:.5}
 
-  /* ===== Grids ===== */
-  .grid{display:grid;gap:10px;grid-template-columns:1fr}
-  @media(min-width:720px){ .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} }
-  @media(min-width:980px){ .g4{grid-template-columns:repeat(4,1fr)} }
+/* ===== Card ===== */
+.card{background:linear-gradient(180deg,rgba(18,33,60,.94),rgba(12,22,42,.94));border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:0 0 14px;box-shadow:var(--shadow);min-width:0;scroll-margin-top:80px}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card-title{margin:0;font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:8px;letter-spacing:-.01em;color:var(--ink)}
+.card-title .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,#35E0C4,#2F7BFF);color:#04101f;font-size:12.5px;font-weight:800;flex:none}
+.card-title .ttl-sub{font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.02em}
+.card-sub{margin:2px 0 0;font-size:12.5px;color:var(--muted);flex-basis:100%}
+.card-sub b{color:var(--ink)}
+.badge{font-size:11px;font-weight:800;color:var(--cyan);background:var(--cyan-bg);border:1px solid var(--cyan-line);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--cyan-bg);color:var(--cyan);border:1px solid var(--cyan-line)}
+.pill.warn{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(251,191,36,.35)}
+.pill.bad{background:var(--red-bg);color:var(--red);border:1px solid rgba(255,122,122,.35)}
+.pill.info{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(91,155,255,.35)}
+.pill.mute{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line)}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.note{border-left:3px solid var(--cyan);background:rgba(255,255,255,.035);border-radius:0 10px 10px 0;padding:10px 13px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.note b{color:var(--ink)}
 
-  .kv{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;min-width:0}
-  .kv .k{font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:4px;letter-spacing:.01em}
-  .kv .v{font-size:14px;font-weight:700;word-break:keep-all}
-  .kv .d{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}
+/* ===== Tabs ===== */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;transition:.15s}
+.tab .sub{font-size:11.5px;font-weight:500;color:var(--muted)}
+.tab[aria-selected="true"]{background:linear-gradient(135deg,#1B3A6B,#0F5C57);border-color:var(--cyan-line);color:#fff}
+.tab[aria-selected="true"] .sub{color:#C9DCF3}
 
-  /* ===== Goal list ===== */
-  .goal-list{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}
-  .goal{
-    display:flex;align-items:flex-start;gap:10px;background:var(--surface2);border:1px solid var(--line);
-    border-radius:11px;padding:11px 13px;cursor:pointer;font-size:13.5px;
-  }
-  .goal input{margin-top:2px;width:18px;height:18px;accent-color:var(--teal);flex:none}
-  .goal b{display:block;font-size:13px;margin-bottom:2px}
-  .goal span.sm{font-size:12px;color:var(--muted);display:block}
+/* ===== Grids & KV ===== */
+.grid{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:720px){ .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} }
+@media(min-width:980px){ .g4{grid-template-columns:repeat(4,1fr)} }
+.kv{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:11px;padding:11px 13px;min-width:0}
+.kv .k{font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:4px;letter-spacing:.01em}
+.kv .v{font-size:14px;font-weight:700;word-break:keep-all;color:var(--ink)}
+.kv .d{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
 
-  /* ===== Buttons ===== */
-  .btn-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
-  .btn{
-    appearance:none;border:1px solid var(--line);background:var(--surface2);color:var(--ink);
-    border-radius:11px;padding:12px 16px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;
-    display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.15s;text-decoration:none;
-  }
-  .btn:hover{filter:brightness(.98)}
-  .btn:active{transform:translateY(1px)}
-  .btn.primary{background:linear-gradient(135deg,var(--teal) 0%,var(--navy) 100%);color:#fff;border:none;box-shadow:0 6px 18px rgba(19,41,75,.22)}
-  .btn.navy{background:var(--navy);color:#fff;border-color:var(--navy)}
-  .btn.ghost{background:transparent}
-  .btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
-  .btn.sm{padding:8px 12px;font-size:12.5px;border-radius:9px}
-  .btn-full{width:100%}
+/* ===== Goal list ===== */
+.goal-list{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}
+.goal{display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:11px;padding:11px 13px;cursor:pointer;font-size:13.5px}
+.goal input{margin-top:2px;width:18px;height:18px;accent-color:var(--cyan);flex:none}
+.goal b{display:block;font-size:13px;margin-bottom:2px;color:var(--ink)}
+.goal span.sm{font-size:12px;color:var(--muted);display:block}
 
-  /* ===== Plan table ===== */
-  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
-  th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-  th{background:var(--surface2);font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.01em;white-space:nowrap}
-  td.num-cell{white-space:nowrap;font-weight:700}
-  tbody tr:last-child td{border-bottom:none}
+/* ===== Buttons ===== */
+.btn-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.btn{appearance:none;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--ink);border-radius:11px;padding:12px 16px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.15s;text-decoration:none}
+.btn:hover{filter:brightness(1.12);border-color:var(--cyan-line)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,#35E0C4 0%,#2F7BFF 100%);color:#04101f;border:none;box-shadow:0 6px 20px rgba(53,224,196,.28)}
+.btn.navy{background:linear-gradient(135deg,#1E3A6D,#0F5C57);color:#fff;border-color:var(--cyan-line)}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn.sm{padding:8px 12px;font-size:12.5px;border-radius:9px}
+.btn-full{width:100%}
 
-  /* ===== Pipeline ===== */
-  .pipe{display:flex;flex-direction:column;gap:8px}
-  .step{
-    border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:11px 13px;
-    opacity:.5;transition:.25s;
-  }
-  .step.done{opacity:1;background:var(--surface);border-color:var(--teal-line)}
-  .step.running{opacity:1;background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
-  .step-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}
-  .step-name{font-size:13.5px;font-weight:800}
-  .step-desc{font-size:12.5px;color:var(--muted);margin:0}
-  .step-live{font-size:12.5px;color:var(--ink);margin:5px 0 0;font-weight:600;display:none}
-  .step.done .step-live,.step.running .step-live{display:block}
+/* ===== Tables ===== */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:rgba(255,255,255,.04);font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.01em;white-space:nowrap}
+td.num-cell{white-space:nowrap;font-weight:700}
+tbody tr:last-child td{border-bottom:none}
 
-  /* ===== Claims / memo ===== */
-  .claim{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--surface2);margin-bottom:8px}
-  .claim:last-child{margin-bottom:0}
-  .claim-t{font-size:13.5px;font-weight:800;margin-bottom:4px}
-  .claim-e{font-size:12.5px;color:var(--muted);line-height:1.5;word-break:keep-all}
-  .claim-m{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
-  .claim-scope{font-size:11.5px;color:var(--muted)}
-  .tagbox{font-size:11.5px;font-weight:800;color:var(--navy2);background:#EEF2FF;border-radius:6px;padding:2px 7px}
+/* ===== Pipeline (v1) ===== */
+.pipe{display:flex;flex-direction:column;gap:8px}
+.step{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:12px;padding:11px 13px;opacity:.55;transition:.25s}
+.step.done{opacity:1;background:var(--panel);border-color:var(--cyan-line)}
+.step.running{opacity:1;background:#fff;background:var(--panel3);border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+.step-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}
+.step-name{font-size:13.5px;font-weight:800}
+.step-desc{font-size:12.5px;color:var(--muted);margin:0}
+.step-live{font-size:12.5px;color:var(--ink);margin:5px 0 0;font-weight:600;display:none}
+.step.done .step-live,.step.running .step-live{display:block}
 
-  .scope{display:grid;grid-template-columns:1fr;gap:9px}
-  @media(min-width:700px){ .scope{grid-template-columns:1fr 1fr} }
-  .scope-box{border-radius:11px;padding:12px 13px;border:1px solid transparent}
-  .scope-box.chain{background:var(--blue-bg)}
-  .scope-box.doc{background:var(--amber-bg)}
-  .scope-box h4{margin:0 0 5px;font-size:13px;font-weight:800}
-  .scope-box p{margin:0;font-size:12.5px;line-height:1.5;word-break:keep-all}
+/* ===== Claims / memo (shared) ===== */
+.claim{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:rgba(255,255,255,.035);margin-bottom:8px}
+.claim:last-child{margin-bottom:0}
+.claim-t{font-size:13.5px;font-weight:800;margin-bottom:4px;line-height:1.45}
+.claim-e{font-size:12.5px;color:var(--muted);line-height:1.55;word-break:break-word;overflow-wrap:anywhere}
+.claim-m{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
+.claim-scope{font-size:11.5px;color:var(--muted)}
+.tagbox{font-size:11.5px;font-weight:800;color:#9FC0FF;background:rgba(91,155,255,.16);border:1px solid rgba(91,155,255,.35);border-radius:6px;padding:1px 7px;white-space:nowrap}
+pre.text{margin:10px 0 0;padding:13px;border-radius:11px;background:rgba(4,10,22,.65);border:1px solid var(--line);font-family:inherit;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text;max-height:440px;overflow:auto;color:var(--ink)}
+pre.memo{margin:0;padding:15px 16px;border-radius:12px;background:rgba(4,10,22,.72);border:1px solid var(--line2);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:12.3px;line-height:1.68;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text;max-height:520px;overflow:auto;color:#D9E6FA}
 
-  pre.text{
-    margin:10px 0 0;padding:13px;border-radius:11px;background:var(--surface2);border:1px solid var(--line);
-    font-family:inherit;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;
-    user-select:text;-webkit-user-select:text;max-height:420px;overflow:auto;
-  }
+/* ===== Scope (v1) ===== */
+.scope{display:grid;grid-template-columns:1fr;gap:9px}
+@media(min-width:700px){ .scope{grid-template-columns:1fr 1fr} }
+.scope-box{border-radius:11px;padding:12px 13px;border:1px solid transparent}
+.scope-box.chain{background:var(--blue-bg);border-color:rgba(91,155,255,.3)}
+.scope-box.doc{background:var(--amber-bg);border-color:rgba(251,191,36,.25)}
+.scope-box h4{margin:0 0 5px;font-size:13px;font-weight:800}
+.scope-box p{margin:0;font-size:12.5px;line-height:1.5;word-break:keep-all;color:var(--muted)}
 
-  /* ===== Checks ===== */
-  .check{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
-  .check:last-child{border-bottom:none}
-  .check .mark{
-    flex:none;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
-    font-size:12px;font-weight:800;margin-top:1px;
-  }
-  .check .mark.ok{background:var(--teal-bg);color:var(--teal)}
-  .check .mark.warn{background:var(--amber-bg);color:var(--amber)}
-  .check .mark.bad{background:var(--red-bg);color:var(--red)}
-  .check b{display:block;font-size:13px;margin-bottom:2px}
-  .check span.sm{font-size:12px;color:var(--muted);word-break:keep-all}
-  .review{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
-  .review:last-child{border-bottom:none}
-  .review input{margin-top:2px;width:17px;height:17px;accent-color:var(--teal);flex:none}
+/* ===== Checks / review (v1) ===== */
+.check{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.check:last-child{border-bottom:none}
+.check .mark{flex:none;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-top:1px}
+.check .mark.ok{background:var(--cyan-bg);color:var(--cyan)}
+.check .mark.warn{background:var(--amber-bg);color:var(--amber)}
+.check .mark.bad{background:var(--red-bg);color:var(--red)}
+.check b{display:block;font-size:13px;margin-bottom:2px}
+.check span.sm{font-size:12px;color:var(--muted);word-break:keep-all}
+.review{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+.review:last-child{border-bottom:none}
+.review input{margin-top:2px;width:17px;height:17px;accent-color:var(--cyan);flex:none}
 
-  /* ===== Forms ===== */
-  .field{margin-bottom:11px}
-  .field label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px}
-  .field input[type="number"],.field input[type="text"],.field select{
-    width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
-    background:var(--surface2);color:var(--ink);font:inherit;font-size:14px;
-  }
-  .field input:focus,.field select:focus{outline:2px solid var(--teal-line);outline-offset:1px}
-  .field .sm{font-size:11.5px;color:var(--muted);margin-top:4px}
+/* ===== Forms ===== */
+.field{margin-bottom:11px}
+.field label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px}
+.field input[type="number"],.field input[type="text"],.field select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:#0A1529;color:var(--ink);font:inherit;font-size:14px}
+.field input:focus,.field select:focus{outline:2px solid var(--cyan-line);outline-offset:1px}
+.field .sm{font-size:11.5px;color:var(--muted);margin-top:4px}
 
-  /* ===== History ===== */
-  .ver{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13px}
-  .ver:last-child{border-bottom:none}
-  .ver .vn{flex:none;width:44px;font-weight:800;color:var(--navy2)}
-  .ver .vd{font-size:12px;color:var(--muted)}
+/* ===== History ===== */
+.ver{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.ver:last-child{border-bottom:none}
+.ver .vn{flex:none;width:44px;font-weight:800;color:var(--cyan)}
+.ver .vd{font-size:12px;color:var(--muted)}
 
-  /* ===== Footer ===== */
-  details.guide{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:4px 18px;margin-bottom:14px}
-  details.guide summary{cursor:pointer;padding:12px 0;font-weight:800;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
-  details.guide summary::-webkit-details-marker{display:none}
-  details.guide summary:after{content:"＋";color:var(--muted);font-weight:700}
-  details.guide[open] summary:after{content:"－"}
-  details.guide .body{padding:0 0 14px;font-size:13px;color:var(--muted)}
-  details.guide .body ol,details.guide .body ul{margin:6px 0 10px;padding-left:20px}
-  details.guide .body li{margin-bottom:5px;word-break:keep-all}
-  details.guide .body code{background:var(--surface2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12px}
+/* ===== Guide / footer ===== */
+details.guide{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:4px 18px;margin-bottom:14px}
+details.guide summary{cursor:pointer;padding:12px 0;font-weight:800;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.guide summary::-webkit-details-marker{display:none}
+details.guide summary:after{content:"＋";color:var(--muted);font-weight:700}
+details.guide[open] summary:after{content:"－"}
+details.guide .body{padding:0 0 14px;font-size:13px;color:var(--muted)}
+details.guide .body ol,details.guide .body ul{margin:6px 0 10px;padding-left:20px}
+details.guide .body li{margin-bottom:5px;word-break:keep-all}
+details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12px}
+.foot{text-align:center;font-size:11.5px;color:var(--dim);line-height:1.7;padding:8px 4px 0}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:linear-gradient(135deg,#1B3A6B,#0F5C57);border:1px solid var(--cyan-line);color:#fff;padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;z-index:120;box-shadow:0 10px 28px rgba(0,0,0,.4);max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
-  .foot{text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7;padding:8px 4px 0}
-  .toast{
-    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--navy);color:#fff;
-    padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;
-    transition:.22s;z-index:80;box-shadow:0 8px 24px rgba(19,41,75,.3);max-width:88vw;text-align:center;
-  }
-  .toast.show{opacity:1;transform:translate(-50%,0)}
+/* =====================================================================
+   MODE 1 — LIVE TXID TRACKER
+   ===================================================================== */
+.chain-pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.cpill{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-size:12.5px;font-weight:800;padding:8px 13px;border-radius:999px;cursor:pointer;transition:.15s}
+.cpill:hover{color:var(--ink);border-color:var(--line2)}
+.cpill.on{background:linear-gradient(135deg,rgba(53,224,196,.22),rgba(47,123,255,.24));border-color:var(--cyan-line);color:#fff}
+.txrow{display:flex;gap:8px}
+.txrow input{flex:1;min-width:0;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line2);background:#081226;color:var(--ink);font-size:13.5px;letter-spacing:.01em}
+.txrow input:focus{outline:2px solid var(--cyan-line);outline-offset:1px;border-color:var(--cyan-line)}
+.txrow input::placeholder{color:var(--dim);letter-spacing:0}
+.txrow .btn{flex:none;padding:13px 20px}
+.samples{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:11px}
+.samples-label{font-size:11.5px;font-weight:800;color:var(--dim);letter-spacing:.03em;margin-right:2px}
+.samples-label .sm{font-weight:500;letter-spacing:0}
+.sample{background:rgba(91,155,255,.10);border-color:rgba(91,155,255,.32);color:#D6E4FF;font-weight:700}
+.sample:hover{border-color:var(--cyan-line)}
+.sample .schip{font-size:10px;font-weight:800;color:#04101f;background:linear-gradient(135deg,#35E0C4,#5B9BFF);border-radius:5px;padding:1px 5px}
+.live-status{font-size:12.5px;color:var(--muted);margin-top:11px;display:flex;align-items:center;gap:8px;min-height:20px}
+.live-status.ok{color:var(--cyan)}
+.live-status.err{color:var(--red)}
+.spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(53,224,196,.25);border-top-color:var(--cyan);display:inline-block;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.errbox{border:1px solid rgba(255,122,122,.45);background:var(--red-bg);border-radius:13px;padding:13px 15px;margin-top:11px;font-size:13px;line-height:1.6;color:#FFDADA}
+.errbox b{color:#fff;display:block;font-size:13.5px;margin-bottom:3px}
+.errbox .err-actions{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap}
+.errbox code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#FFC7C7}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:linear-gradient(180deg,rgba(18,33,60,.95),rgba(10,20,38,.95));border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow);min-width:0}
+.kpi .k{font-size:11px;font-weight:800;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+.kpi .v{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.25;word-break:break-word}
+.kpi .v.mono{font-size:16.5px}
+.kpi .d{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+.kpi.tone-ok .v{color:var(--cyan)}
+.kpi.tone-warn .v{color:var(--amber)}
+.kpi.tone-bad .v{color:var(--red)}
+
+/* Flow graph */
+.flow-wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr) minmax(0,1fr);gap:60px;align-items:center;padding:6px 0 2px}
+.flow-svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+.flow-col{display:flex;flex-direction:column;gap:10px;min-width:0;position:relative;z-index:1}
+.flow-colhead{font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--dim);text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.flow-colhead:before{content:"";width:8px;height:8px;border-radius:2px;background:var(--blue);display:inline-block}
+.flow-col-tx .flow-colhead:before{background:var(--cyan)}
+.flow-col-dst .flow-colhead:before{background:var(--violet)}
+.fnode{background:linear-gradient(180deg,#101F3B,#0C1830);border:1px solid var(--line2);border-radius:13px;padding:11px 13px;min-width:0;position:relative;z-index:1}
+.fnode-src{border-left:3px solid var(--blue)}
+.fnode-tx{border-left:3px solid var(--cyan);box-shadow:0 0 0 1px rgba(53,224,196,.16), 0 14px 30px rgba(0,0,0,.35);background:linear-gradient(180deg,#102A3E,#0C1E33)}
+.fnode-dst{border-left:3px solid var(--violet)}
+.fnode-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.fnode-top .flabel{margin-top:0}
+.fchip{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.fchip.ok{background:var(--cyan-bg);color:var(--cyan);border-color:var(--cyan-line)}
+.fchip.warn{background:var(--amber-bg);color:var(--amber);border-color:rgba(251,191,36,.35)}
+.fchip.blue{background:var(--blue-bg);color:var(--blue);border-color:rgba(91,155,255,.35)}
+.fchip.violet{background:var(--violet-bg);color:var(--violet);border-color:rgba(167,139,250,.35)}
+.faddr{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;font-weight:700;letter-spacing:.01em;word-break:break-all;color:var(--ink);line-height:1.4}
+.ftxid{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;font-weight:700;word-break:break-all;color:#CFF7EF;line-height:1.4}
+.famt{font-size:15px;font-weight:800;margin-top:3px;line-height:1.3;word-break:break-word}
+.fsub{font-size:11px;color:var(--muted);font-weight:600;display:block;margin-top:1px}
+.fmeta{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.fmeta b{color:var(--ink)}
+.flabel{display:inline-block;margin-top:5px;font-size:11px;font-weight:800;color:var(--cyan);background:var(--cyan-bg);border:1px solid var(--cyan-line);border-radius:6px;padding:1px 6px;line-height:1.45}
+.flabel.warn{color:var(--amber);background:var(--amber-bg);border-color:rgba(251,191,36,.35)}
+.flabel.mute{color:var(--muted);background:rgba(255,255,255,.05);border-color:var(--line)}
+.fhop{margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);font-size:11px;color:var(--muted);line-height:1.55}
+.fhop-t{display:block;font-weight:800;color:var(--dim);letter-spacing:.03em;margin-bottom:2px}
+.fhop b{color:var(--ink);font-weight:700}
+.fhop .mono{font-size:10.5px}
+.flow-more{font-size:11.5px;color:var(--dim);text-align:center;padding:3px 0}
+.flow-legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:14px;padding-top:11px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.flow-legend .lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lg-src{background:var(--blue)} .lg-tx{background:var(--cyan)} .lg-dst{background:var(--violet)}
+.lg-note{margin-left:auto;color:var(--dim)}
+
+/* checklist (mode 1) */
+.cl-sum{display:flex;gap:6px;flex-wrap:wrap}
+.cl-item{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cl-item:last-child{border-bottom:none}
+.cl-ico{flex:none;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;margin-top:1px}
+.cl-ico.ok{background:var(--cyan-bg);color:var(--cyan);border:1px solid var(--cyan-line)}
+.cl-ico.warn{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(251,191,36,.35)}
+.cl-ico.bad{background:var(--red-bg);color:var(--red);border:1px solid rgba(255,122,122,.4)}
+.cl-ico.info{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(91,155,255,.35)}
+.cl-item b{display:block;font-size:13.5px;margin-bottom:2px;line-height:1.45}
+.cl-item span.sm{font-size:12.3px;color:var(--muted);line-height:1.55;display:block;word-break:keep-all;overflow-wrap:anywhere}
+.cl-item .cl-tag{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:5px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.cl-tag.ok{background:var(--cyan-bg);color:var(--cyan)}
+.cl-tag.warn{background:var(--amber-bg);color:var(--amber)}
+.cl-tag.bad{background:var(--red-bg);color:var(--red)}
+.cl-tag.info{background:var(--blue-bg);color:var(--blue)}
+
+.skel{height:66px;border-radius:12px;background:linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.09) 37%, rgba(255,255,255,.04) 63%);background-size:400% 100%;animation:sk 1.2s ease infinite}
+@keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+/* ===== responsive ===== */
+@media(max-width:880px){
+  .flow-wrap{grid-template-columns:1fr;gap:10px}
+  .flow-svg{display:none}
+  .flow-col-tx:before,.flow-col-dst:before{content:"↓";display:block;text-align:center;color:var(--dim);font-weight:800;margin:-4px 0}
+  .flow-colhead{margin-top:2px}
+}
+@media(max-width:640px){
+  .topbar-in{padding:9px 12px;gap:8px}
+  .brand-name{font-size:15px}
+  .mode-tabs{margin-left:0;width:100%;order:3}
+  .mode-tab{flex:1;justify-content:center;padding:8px 6px;font-size:12px}
+  .wrap{padding:14px 12px calc(40px + env(safe-area-inset-bottom))}
+  .topnote{padding:0 12px}
+  .hero-live{padding:20px 17px 18px;border-radius:16px}
+  .hero-live h1{font-size:23px}
+  .hero-live p{font-size:13px}
+  .hero{padding:20px 17px 18px;border-radius:16px}
+  .hero h1{font-size:21px}
+  .hero p{font-size:13px}
+  .stagebar{gap:5px}
+  .stage{padding:7px 6px;border-radius:10px}
+  .stage .n{font-size:9.5px}
+  .stage .t{font-size:10.5px;letter-spacing:-.02em}
+  .card{padding:14px 13px}
+  .card-title{font-size:15.5px}
+  .txrow{flex-direction:column}
+  .txrow .btn{width:100%}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .kpi{padding:11px 12px}
+  .kpi .v{font-size:16px}
+  .kpi .v.mono{font-size:13.5px}
+  .lg-note{margin-left:0}
+}
+
+/* ===== print ===== */
+@media print{
+  body{background:#fff !important;color:#0b1220 !important}
+  body:before{display:none}
+  .topbar,.topnote,.stagebar,.btn-row,.btn,.tabs,.toast,details.guide,.no-print{display:none !important}
+  .wrap{max-width:none;padding:0}
+  .hero,.hero-live{box-shadow:none;border-radius:0;background:#fff !important;color:#0b1220 !important;border:1px solid #ccc}
+  .hero p,.hero-meta,.hero h1,.hero-live p,.hero-live h1,.hero-eyebrow{color:#0b1220 !important}
+  .card,.kpi,.kv,.fnode,.step,.claim{box-shadow:none !important;background:#fff !important;color:#0b1220 !important;border:1px solid #bbb !important;break-inside:avoid;page-break-inside:avoid}
+  .card-title,.kv .v,.kv .k,.kv .d,.claim-e,.claim-t,.faddr,.ftxid,.famt,.fmeta,.cl-item span.sm,.step-desc,.step-live,td,th{color:#0b1220 !important}
+  .step{opacity:1 !important}
   .hidden{display:none !important}
-
-  @media(max-width:560px){
-    .wrap{padding:14px 12px calc(40px + env(safe-area-inset-bottom))}
-    .hero{padding:20px 18px 18px;border-radius:16px}
-    .hero h1{font-size:22px}
-    .hero p{font-size:13px}
-    .stagebar{gap:5px}
-    .stage{padding:7px 6px;border-radius:10px}
-    .stage .n{font-size:9.5px}
-    .stage .t{font-size:11px;letter-spacing:-.02em}
-    .card{padding:15px}
-    .card-title{font-size:15.5px}
-  }
-  @media print{
-    body{background:#fff;font-size:11pt}
-    .wrap{max-width:none;padding:0}
-    .stagebar,.btn-row,.btn,.tabs,.toast{display:none !important}
-    .hero{box-shadow:none;border-radius:0}
-    .card{box-shadow:none;break-inside:avoid;page-break-inside:avoid;border:1px solid #ccc}
-    .step{opacity:1 !important;border:1px solid #ccc}
-    details.guide{display:none}
-  }
+  body.print-memo .topbar, body.print-memo .topnote, body.print-memo #modeCase, body.print-memo #modeLive > .wrap > *:not(#liveResult){display:none !important}
+  body.print-memo #liveResult > *:not(#liveMemoCard){display:none !important}
+  body.print-memo #liveMemoCard{border:none !important;padding:0 !important;margin:0 !important}
+  body.print-memo #liveMemoCard .card-head .pill, body.print-memo #liveMemoCard .card-sub, body.print-memo #liveMemoCard .btn-row{display:none !important}
+  body.print-memo pre.memo{color:#0b1220 !important;background:#fff !important;border:1px solid #999 !important;max-height:none !important;overflow:visible !important;font-size:10.5pt;line-height:1.55;padding:0}
+}
+@media(max-width:880px){
+  .flow-wrap{padding-top:2px}
+}
 </style>
 </head>
 <body>
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">T</div>
+      <div>
+        <div class="brand-name">TrustNexus <span style="color:var(--cyan);font-weight:800">v2</span></div>
+        <div class="brand-sub">AML REVIEW AGENT · ON-CHAIN TRACE</div>
+      </div>
+    </div>
+    <div class="mode-tabs" role="tablist" aria-label="모드 선택">
+      <button class="mode-tab on" data-mode="live" role="tab" aria-selected="true" type="button"><span class="live-dot"></span>실시간 TXID 추적기</button>
+      <button class="mode-tab" data-mode="case" role="tab" aria-selected="false" type="button">AML 사례 시뮬레이터</button>
+    </div>
+    <span class="top-chip">HY-GRAD 2026 · Track 2</span>
+  </div>
+</header>
+
+<div class="topnote">
+  <div class="topnote-in">
+    <b>v2 안내</b> — Mode 1(실시간 TXID 추적기)은 공개 온체인 API(mempool.space · Ethplorer · Blockscout · Blockchair · Tronscan)를 브라우저에서 <b>직접 호출</b>합니다(API Key · 서버 없음).
+    Mode 2(AML 사례 시뮬레이터)는 외부 요청 없이 동작합니다. 입력값은 브라우저 안에서만 처리되고 <b>저장·전송되지 않습니다.</b>
+  </div>
+</div>
+
+<!-- ================= MODE 1 : LIVE TXID TRACKER ================= -->
+<main id="modeLive">
+  <div class="wrap">
+
+    <section class="hero-live">
+      <div class="hero-eyebrow"><span class="dot"></span>LIVE ON-CHAIN TRACKER · 공개 API 직접 조회 · API KEY 없음</div>
+      <h1>실시간 <span>TXID</span> 온체인 추적</h1>
+      <p>체인을 고르고 <b>실제 TXID</b>를 넣으면 브라우저가 공개 노드에서 트랜잭션을 <b>실시간</b>으로 읽어
+         자금 이동 경로(Hop Flow Graph)와 <b>AML 갭 플래그</b>를 붙인 <b>검토 의견서 초안</b>까지 만듭니다.
+         AI는 자료 대조와 초안 작성을 맡고, <b>적합·부적합 판정은 하지 않습니다.</b></p>
+      <div class="hero-chips">
+        <span class="hchip">BTC · mempool.space → blockstream.info</span>
+        <span class="hchip">ETH · Ethplorer → Blockscout → Blockchair</span>
+        <span class="hchip">TRON · Tronscan</span>
+        <span class="hchip cyan">CORS 응답 검증 완료</span>
+      </div>
+    </section>
+
+    <section class="card" id="searchCard">
+      <div class="card-head">
+        <h2 class="card-title"><span class="num">◎</span>TXID 조회</h2>
+        <span class="badge">MODE 1 · 실시간 온체인 추적기</span>
+        <p class="card-sub">체인을 <b>자동 감지</b>하거나 직접 선택한 뒤 TXID를 입력하세요. 조회는 공개 API로 <b>실시간</b> 수행되며, 결과는 화면에만 표시되고 저장되지 않습니다.</p>
+      </div>
+
+      <div class="chain-pills" id="chainPills" role="tablist" aria-label="체인 선택">
+        <button class="cpill on" data-chain="auto" type="button">자동 감지</button>
+        <button class="cpill" data-chain="BTC" type="button">Bitcoin · BTC</button>
+        <button class="cpill" data-chain="ETH" type="button">Ethereum · ERC-20</button>
+        <button class="cpill" data-chain="TRON" type="button">Tron · TRC-20 USDT</button>
+      </div>
+
+      <div class="txrow">
+        <input id="txidInput" class="mono" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="TXID 입력"
+               placeholder="TXID 입력 — BTC/TRON: 64자리 16진수 · ETH: 0x + 64자리">
+        <button class="btn primary" id="btnQuery" type="button">실시간 조회</button>
+      </div>
+
+      <div class="samples" id="sampleRow">
+        <span class="samples-label">메인넷 샘플 <span class="sm">— 누르면 실제 트랜잭션을 실시간 조회</span></span>
+        <button class="btn sm sample" data-sample="BTC" type="button"><span class="schip">BTC</span> 2.26 BTC · 3입력 → 2출력</button>
+        <button class="btn sm sample" data-sample="ETH" type="button"><span class="schip">ETH</span> 556,018 USDT 전송</button>
+        <button class="btn sm sample" data-sample="TRON" type="button"><span class="schip">TRON</span> 1,287,021 USDT → 핫월렛</button>
+      </div>
+
+      <div id="liveStatus" class="live-status" role="status" aria-live="polite"></div>
+      <div id="liveError" class="errbox hidden" role="alert"></div>
+    </section>
+
+    <div id="liveResult" class="hidden">
+
+      <section class="kpi-grid" id="kpiGrid" aria-label="조회 요약"></section>
+
+      <section class="card" id="flowCard">
+        <div class="card-head">
+          <h2 class="card-title">🕸 자금 이동 경로 <span class="ttl-sub">HOP FLOW GRAPH</span></h2>
+          <span class="pill info" id="flowTag">입력 → TX → 출력</span>
+          <p class="card-sub" id="flowSub">직전 출처에서 해당 트랜잭션을 거쳐 수신 지갑·토큰 전송으로 이어지는 경로입니다. (BTC는 이전 입력 tx 1~2 hop 역추적)</p>
+        </div>
+        <div class="flow-wrap" id="flowWrap">
+          <svg class="flow-svg" id="flowSvg" aria-hidden="true"></svg>
+          <div class="flow-col" id="flowSrc"></div>
+          <div class="flow-col flow-col-tx" id="flowTx"></div>
+          <div class="flow-col flow-col-dst" id="flowDst"></div>
+        </div>
+        <div class="flow-legend">
+          <span><i class="lg lg-src"></i>직전 출처(입력)</span>
+          <span><i class="lg lg-tx"></i>해당 트랜잭션</span>
+          <span><i class="lg lg-dst"></i>수신 지갑·토큰 전송</span>
+          <span class="lg-note">※ 라벨은 공개 라벨·내장 라벨 기준이며 소유권 증빙이 아닙니다.</span>
+        </div>
+      </section>
+
+      <section class="card" id="vcheckCard">
+        <div class="card-head">
+          <h2 class="card-title">🛡 AML 자동 체크리스트 &amp; 갭 플래그</h2>
+          <div class="cl-sum" id="clSum"></div>
+          <p class="card-sub">온체인 데이터에서 자동으로 판별한 항목과, 온체인으로는 확인할 수 없어 <b>별도 소명이 필요한 갭</b>을 구분해 표시합니다.</p>
+        </div>
+        <div id="vCheckList"></div>
+      </section>
+
+      <section class="card" id="claimsCard">
+        <div class="card-head">
+          <h2 class="card-title">🔗 주장 ↔ 근거 매트릭스</h2>
+          <span class="badge">근거 연결형</span>
+          <p class="card-sub">모든 주장 문장에 <b>[근거 ①~④]</b> 번호와 입증 범위(온체인 = 이동만 · 별도 서류 = 소유권·취득자금)를 붙입니다.</p>
+        </div>
+        <div id="liveClaims"></div>
+      </section>
+
+      <section class="card" id="liveMemoCard">
+        <div class="card-head">
+          <h2 class="card-title">📄 근거 연결형 AML 검토 의견서 초안</h2>
+          <span class="pill warn" id="memoRecPill">권고 —</span>
+          <p class="card-sub">이 초안은 AI가 만든 <b>검토 재료</b>입니다. 적합·부적합 판정과 최종 책임은 담당자·제2검토자에게 있습니다.</p>
+        </div>
+        <pre class="memo" id="liveMemoBox" tabindex="0" aria-label="검토 의견서 초안"></pre>
+        <div class="btn-row no-print">
+          <button class="btn primary sm" id="btnCopyMemo" type="button">📋 의견서 복사</button>
+          <button class="btn sm" id="btnPrintMemo" type="button">🖨 인쇄 / PDF 저장</button>
+          <button class="btn sm" id="btnSaveMemo" type="button">💾 TXT 저장</button>
+        </div>
+      </section>
+
+    </div><!-- /liveResult -->
+
+    <details class="guide" id="liveGuide">
+      <summary>데이터 출처 · 오류 대처 · 한계 안내</summary>
+      <div class="body">
+        <ul>
+          <li><b>BTC</b> — <code>mempool.space/api/tx/{txid}</code> 우선, 실패 시 <code>blockstream.info/api/tx/{txid}</code>. 직전 입력 트랜잭션 최대 2건을 추가 조회해 2-hop까지 표시합니다.</li>
+          <li><b>ETH</b> — <code>api.ethplorer.io/getTxInfo</code> → <code>eth.blockscout.com/api/v2/transactions/{txid}</code> → <code>api.blockchair.com</code> 순으로 자동 대체합니다. (curl 검증 시 Blockscout이 200/500을 오가는 불안정 상태여서 안정적인 Ethplorer를 1순위로 두었고, Blockscout 주소 라벨 API는 Blockscout 조회가 성공한 세션에서만 사용합니다.) 어느 소스를 썼는지 화면에 그대로 표시합니다.</li>
+          <li><b>TRON</b> — <code>apilist.tronscanapi.com/api/transaction-info?hash={txid}</code>. Tronscan은 초당 3회 한도가 있어 초과 시 안내 후 자동 재시도합니다.</li>
+          <li><b>오류 시</b> — 조회 실패·네트워크 차단 시 가짜 데이터를 보여 주지 않고 오류 메시지와 재시도 버튼을 띄웁니다.</li>
+          <li><b>한계</b> — 온체인 기록은 <b>‘이동’만</b> 입증합니다. 지갑 소유권·최초 취득자금(원화) 출처는 별도 서류로 확인해야 하며, 이 화면은 그 갭을 기록할 뿐 판정하지 않습니다. 라벨은 공개 라벨·내장 라벨이며 소유권 증빙이 아닙니다.</li>
+        </ul>
+      </div>
+    </details>
+
+    <p class="foot">
+      TrustNexus · HY-GRAD Agentic AI Challenge Track 2 · 백홍기 · 최현주<br>
+      이 도구는 검토 의견서 <b>초안</b>을 만드는 보조 도구입니다. 최종 판단과 책임은 사람(담당자·제2검토자)에게 있습니다.
+    </p>
+
+  </div>
+</main>
+
+<!-- ================= MODE 2 : CASE SIMULATOR (v1 계승) ================= -->
+<div id="modeCase" class="hidden">
+
 <div class="wrap">
 
   <header class="hero">
@@ -274,7 +572,7 @@
       <span>팀 <b>TrustNexus</b></span>
       <span>팀장 <b>백홍기</b> · 팀원 <b>최현주</b></span>
       <span>한양대학교 경영전문대학원</span>
-      <span>프로토타입 <b>v0.2 (웹 실행본)</b></span>
+      <span>프로토타입 <b>v2.0 (웹 실행본)</b></span>
     </div>
   </header>
 
@@ -287,7 +585,7 @@
   </nav>
 
   <div class="note" style="margin-bottom:14px">
-    <b>심사위원 안내</b> — 이 페이지는 서버·로그인·설치 없이 <b>단일 HTML 파일</b>로 실행됩니다(외부 요청 0건).
+    <b>심사위원 안내</b> — 이 페이지는 서버·로그인·설치 없이 <b>단일 HTML 파일</b>로 실행됩니다(이 모드는 외부 요청 0건).
     입력하는 값은 브라우저 안에서만 계산되고 <b>저장·전송되지 않습니다.</b> 사례는 모두 합성(가상) 데이터입니다.
   </div>
 
@@ -455,6 +753,7 @@
     AI 활용: 화면 구성·코드 초안 작성에 생성형 AI를 활용했고, 검토 규칙과 문구는 팀이 직접 확인했습니다.
   </p>
 </div>
+</div><!-- /#modeCase -->
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1184,6 +1483,1273 @@ renderCaseInput();
 renderGoalReq();
 renderHistory();
 lockFrom(2);
+
+/* =====================================================================
+   MODE 1 — LIVE TXID TRACKER (TrustNexus v2)
+   · 공개 API를 브라우저에서 직접 호출 (API Key 없음)
+   · 조회 실패 시 가짜 데이터를 만들지 않는다 — 오류만 표시
+   ===================================================================== */
+(function(){
+  'use strict';
+
+  var KRW_RATE = null;
+  var LIVE = { chain: 'auto', busy: false, data: null, seq: 0, lastQueryAt: null, retryTimer: null };
+
+  /* 메인넷 샘플 TXID (실 조회) — 검증 시점 2026-12-19 */
+  var SAMPLES = {
+    BTC:  { txid: '23e8969beb0a42091b7de2138000e3964b2663607de0a30c11e6ab2f3001bcc3' },
+    ETH:  { txid: '0xe6d8a20886e5413e2f9c606194428278a65ab4c5220427a2e24071f963dbfc6a' },
+    TRON: { txid: '3ea628b5866fcdcf710398a8856a0895a3b96e208928389491f941fae5ad61bb' }
+  };
+
+  /* 내장 라벨 — 공개된 컨트랙트·거래소 라벨(참고용, 소유권 증빙 아님) */
+  var ETH_BUILTIN = {
+    '0xdac17f958d2ee523a2206206994597c13d831ec7': { label: 'Tether USD (USDT) 컨트랙트', kind: 'contract' },
+    '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48': { label: 'USD Coin (USDC) 컨트랙트', kind: 'contract' },
+    '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2': { label: 'Wrapped ETH (WETH) 컨트랙트', kind: 'contract' },
+    '0x6b175474e89094c44da98b954eedeac495271d0f': { label: 'Dai Stablecoin (DAI) 컨트랙트', kind: 'contract' },
+    '0x28c6c06298d514db089934071355e5743bf21d60': { label: 'Binance 14 (거래소 핫월렛 · 공개 라벨)', kind: 'exchange' },
+    '0x21a31ee1afc51d94c2efccaa2092ad1028285549': { label: 'Binance 15 (거래소 핫월렛 · 공개 라벨)', kind: 'exchange' },
+    '0xdfd5293d8e347dfe59e90efd55b2956a1343963d': { label: 'Binance 16 (거래소 핫월렛 · 공개 라벨)', kind: 'exchange' },
+    '0x56eddb7aa87536c09ccc2793473599fd21a8b17f': { label: 'Binance 17 (거래소 핫월렛 · 공개 라벨)', kind: 'exchange' },
+    '0x0000000000000000000000000000000000000000': { label: '제로 주소 (소각)', kind: 'burn' }
+  };
+  var TRON_BUILTIN = {
+    'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t': { label: 'Tether USD (USDT) 컨트랙트', kind: 'contract' }
+  };
+
+  /* ---------------- formatting helpers ---------------- */
+  function fmtTs(ms){
+    if (ms == null) return '—';
+    var t = (ms instanceof Date) ? ms.getTime() : Number(ms);
+    if (!isFinite(t)) return '—';
+    var k = new Date(t + 9 * 3600 * 1000);
+    var p = function(n){ return (n < 10 ? '0' : '') + n; };
+    return k.getUTCFullYear() + '-' + p(k.getUTCMonth() + 1) + '-' + p(k.getUTCDate()) + ' ' +
+      p(k.getUTCHours()) + ':' + p(k.getUTCMinutes()) + ':' + p(k.getUTCSeconds()) + ' KST';
+  }
+  function fmtClock(d){
+    d = d || new Date();
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    var p = function(n){ return (n < 10 ? '0' : '') + n; };
+    return p(k.getUTCHours()) + ':' + p(k.getUTCMinutes()) + ':' + p(k.getUTCSeconds());
+  }
+  function fmtDateCompact(d){
+    var k = new Date((d || new Date()).getTime() + 9 * 3600 * 1000);
+    var p = function(n){ return (n < 10 ? '0' : '') + n; };
+    return String(k.getUTCFullYear()) + p(k.getUTCMonth() + 1) + p(k.getUTCDate());
+  }
+  function fmtCoin(n, dec){
+    dec = (dec == null) ? 6 : dec;
+    var x = Number(n);
+    if (!isFinite(x)) return '—';
+    var s = x.toFixed(dec);
+    if (dec > 0) s = s.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+    var parts = s.split('.');
+    var neg = parts[0].charAt(0) === '-';
+    if (neg) parts[0] = parts[0].slice(1);
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + parts.join('.');
+  }
+  function fmtUsd(n){
+    if (n == null || !isFinite(n)) return '—';
+    var a = Math.abs(n);
+    if (a >= 1000) return '$' + group(Math.round(n));
+    if (a >= 1) return '$' + n.toFixed(2);
+    if (a >= 0.01) return '$' + n.toFixed(4);
+    return '$' + n.toFixed(6);
+  }
+  function fmtKrw(usd){
+    if (usd == null || !isFinite(usd) || !KRW_RATE) return '';
+    var krw = usd * KRW_RATE;
+    if (krw >= 1e8) return (krw / 1e8).toFixed(2) + '억 원';
+    if (krw >= 1e4) return group(Math.round(krw / 1e4)) + '만 원';
+    return group(Math.round(krw)) + '원';
+  }
+  function addrShort(a){
+    a = String(a == null ? '' : a);
+    if (!a) return '—';
+    if (a.indexOf('bc1') === 0) return a.slice(0, 10) + '…' + a.slice(-6);
+    if (a.length > 18) return a.slice(0, 10) + '…' + a.slice(-6);
+    return a;
+  }
+  function midShort(s, a, b){
+    s = String(s == null ? '' : s);
+    if (s.length <= a + b + 1) return s;
+    return s.slice(0, a) + '…' + s.slice(-b);
+  }
+
+  /* ---------------- fetch helpers ---------------- */
+  function liveErr(kind, msg, extra){
+    var e = new Error(msg);
+    e.kind = kind;
+    if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) e[k] = extra[k];
+    return e;
+  }
+  async function jget(url, timeout){
+    var ctrl = new AbortController();
+    var tm = setTimeout(function(){ ctrl.abort(); }, timeout || 14000);
+    try {
+      var res = await fetch(url, { method: 'GET', signal: ctrl.signal });
+      if (!res.ok) {
+        var body = '';
+        try { body = await res.text(); } catch (e2){}
+        var er = new Error('HTTP ' + res.status);
+        er.status = res.status;
+        er.body = (body || '').slice(0, 600);
+        throw er;
+      }
+      return await res.json();
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw liveErr('timeout', '응답 시간 초과');
+      throw e;
+    } finally {
+      clearTimeout(tm);
+    }
+  }
+  async function loadAux(){
+    if (KRW_RATE != null) return;
+    try {
+      var fx = await jget('https://open.er-api.com/v6/latest/USD', 9000);
+      if (fx && fx.rates && fx.rates.KRW) KRW_RATE = Number(fx.rates.KRW);
+    } catch (e) { /* optional */ }
+  }
+
+  function detectChain(raw){
+    if (/^0x[0-9a-fA-F]{64}$/.test(raw)) return 'ETH';
+    if (/^[0-9a-fA-F]{64}$/.test(raw)) return 'AUTO64';
+    return null;
+  }
+  function chainFmtOk(raw, chain){
+    if (chain === 'ETH') return /^0x[0-9a-fA-F]{64}$/.test(raw);
+    if (chain === 'BTC' || chain === 'TRON') return /^[0-9a-fA-F]{64}$/.test(raw);
+    return detectChain(raw) != null;
+  }
+
+  /* =====================================================================
+     BTC — mempool.space (→ blockstream.info)
+     ===================================================================== */
+  async function fetchBTC(txid, tried){
+    tried = tried || [];
+    var srcs = [
+      { name: 'mempool.space', base: 'https://mempool.space/api' },
+      { name: 'blockstream.info', base: 'https://blockstream.info/api' }
+    ];
+    var j = null, used = null, lastErr = null;
+    for (var i = 0; i < srcs.length; i++){
+      try {
+        var r = await jget(srcs[i].base + '/tx/' + txid, 13000);
+        if (!r || !r.txid) throw liveErr('notfound', '트랜잭션을 찾을 수 없습니다.');
+        j = r; used = srcs[i]; break;
+      } catch (e) {
+        lastErr = e;
+        tried.push(srcs[i].name + ' ' + (e.status ? 'HTTP ' + e.status : (e.kind || '오류')));
+        if (e.status === 400) throw liveErr('invalid', 'TXID 형식이 올바르지 않습니다.');
+      }
+    }
+    if (!used) {
+      if (lastErr && lastErr.status === 404) throw liveErr('notfound', 'Bitcoin 메인넷에서 트랜잭션을 찾지 못했습니다. TXID를 확인하세요.');
+      if (lastErr && lastErr.kind === 'timeout') throw liveErr('timeout', 'Bitcoin 공개 API 응답 시간 초과');
+      throw liveErr('network', 'Bitcoin 공개 API(mempool.space · blockstream.info)에 연결하지 못했습니다.');
+    }
+
+    var sat = 1e8;
+    var inMap = {}, prevMap = {};
+    (j.vin || []).forEach(function(v){
+      var p = v.prevout || {};
+      var a = v.is_coinbase ? 'coinbase' : (p.scriptpubkey_address || ('(주소 없음 · ' + (p.scriptpubkey_type || 'script') + ')'));
+      if (!inMap[a]) inMap[a] = { addr: a, amount: 0, count: 0, isCoinbase: !!v.is_coinbase };
+      inMap[a].amount += (p.value || 0) / sat;
+      inMap[a].count++;
+      if (v.txid && !v.is_coinbase) {
+        if (!prevMap[v.txid]) prevMap[v.txid] = [];
+        if (prevMap[v.txid].indexOf(a) < 0) prevMap[v.txid].push(a);
+      }
+    });
+    var inputs = Object.keys(inMap).map(function(k){
+      var x = inMap[k];
+      return {
+        addr: x.addr,
+        label: x.isCoinbase ? '신규 발행 (Coinbase)' : null,
+        labelKind: x.isCoinbase ? 'coinbase' : null,
+        amount: x.amount, symbol: 'BTC', count: x.count, usd: null
+      };
+    }).sort(function(a, b){ return b.amount - a.amount; });
+
+    var inSet = {};
+    Object.keys(inMap).forEach(function(k){ inSet[k] = 1; });
+
+    var outputs = (j.vout || []).map(function(o, idx){
+      var a = o.scriptpubkey_address || (o.scriptpubkey_type === 'op_return' ? 'OP_RETURN (데이터 출력)' : ('(주소 없음 · ' + (o.scriptpubkey_type || 'script') + ')'));
+      return { addr: a, label: null, labelKind: null, amount: (o.value || 0) / sat, symbol: 'BTC', type: o.scriptpubkey_type || '', idx: idx, sameAsInput: !!inSet[a], usd: null };
+    });
+    var rawOutCount = outputs.length;
+    var totalOut = outputs.reduce(function(s, o){ return s + o.amount; }, 0);
+
+    /* 이전 입력 tx 최대 2건 역추적 (2-hop) */
+    var hop2 = [], hopNote = '';
+    var prevIds = Object.keys(prevMap).slice(0, 2);
+    for (var k = 0; k < prevIds.length; k++){
+      try {
+        var pt = await jget('https://mempool.space/api/tx/' + prevIds[k], 10000);
+        var seen = {};
+        (pt.vin || []).forEach(function(v){
+          var pp = v.prevout || {};
+          var a = pp.scriptpubkey_address;
+          if (!a || seen[a]) return;
+          seen[a] = 1;
+          hop2.push({ addr: a, amount: (pp.value || 0) / sat, symbol: 'BTC', txid: prevIds[k], viaAddrs: prevMap[prevIds[k]] });
+        });
+      } catch (eH) { hopNote = '이전 입력 tx 일부를 불러오지 못했습니다'; }
+    }
+
+    var status = j.status || {};
+    var confirmed = !!status.confirmed;
+    var blockHeight = status.block_height || null;
+    var ts = status.block_time ? status.block_time * 1000 : null;
+
+    var confs = null;
+    try {
+      var tip = await jget('https://mempool.space/api/blocks/tip/height', 8000);
+      if (typeof tip === 'number' && blockHeight) confs = Math.max(1, tip - blockHeight + 1);
+    } catch (eT){}
+
+    var btcUsd = null;
+    try {
+      var pr = await jget('https://mempool.space/api/v1/prices', 8000);
+      if (pr && pr.USD) btcUsd = Number(pr.USD);
+    } catch (eP){}
+
+    var fee = (j.fee || 0) / sat;
+    var amountUsd = (btcUsd != null) ? totalOut * btcUsd : null;
+    var feeUsd = (btcUsd != null) ? fee * btcUsd : null;
+    inputs.forEach(function(x){ x.usd = (btcUsd != null) ? x.amount * btcUsd : null; });
+    outputs.forEach(function(x){ x.usd = (btcUsd != null) ? x.amount * btcUsd : null; });
+
+    return {
+      chain: 'BTC', txid: txid, txidShort: addrShort(txid),
+      explorerUrl: 'https://mempool.space/tx/' + txid,
+      source: used.name, sourceShort: used.name,
+      sourceNote: (used.name === 'blockstream.info') ? 'mempool.space 오류로 blockstream.info 자동 대체' : '',
+      confirmed: confirmed, success: true,
+      blockHeight: blockHeight, timestamp: ts, confirmations: confs,
+      fee: fee, feeSymbol: 'BTC', feeUsd: feeUsd,
+      nativeValue: totalOut, nativeSymbol: 'BTC', nativeUsd: amountUsd,
+      amountMain: fmtCoin(totalOut, 8) + ' BTC', amountUsd: amountUsd,
+      tokenSymbols: ['BTC'],
+      inputs: inputs, outputs: outputs, hop2: hop2, hopNote: hopNote,
+      rawInCount: (j.vin || []).length, rawOutCount: rawOutCount,
+      txCall: '', contractLabel: '',
+      riskFlag: null, riskNote: '', priceRef: btcUsd
+    };
+  }
+
+  /* =====================================================================
+     ETH — Blockscout → Ethplorer → Blockchair
+     ===================================================================== */
+  function parseBlockscout(j, origTxid){
+    var from = (j.from && j.from.hash) || null;
+    var to = (j.to && j.to.hash) || (j.created_contract && j.created_contract.hash) || null;
+    var value = Number(j.value || 0) / 1e18;
+    var gasUsed = Number(j.gas_used || 0), gasPrice = Number(j.gas_price || 0);
+    var fee = (j.fee && j.fee.value != null) ? Number(j.fee.value) / 1e18 : (gasUsed * gasPrice) / 1e18;
+    var tts = (j.token_transfers || []).map(function(tt){
+      var dec = (tt.total && tt.total.decimals != null) ? Number(tt.total.decimals) : Number((tt.token && tt.token.decimals) || 18);
+      var rawv = (tt.total && tt.total.value != null) ? tt.total.value : tt.value;
+      var amount = Number(rawv || 0) / Math.pow(10, dec);
+      var rate = (tt.token && tt.token.exchange_rate) ? Number(tt.token.exchange_rate) : null;
+      return {
+        from: (tt.from && tt.from.hash) || null, to: (tt.to && tt.to.hash) || null,
+        amount: amount, decimals: dec,
+        symbol: (tt.token && tt.token.symbol) || '?', name: (tt.token && tt.token.name) || '',
+        contract: (tt.token && tt.token.address) || null,
+        usd: (rate != null && isFinite(rate)) ? amount * rate : null
+      };
+    });
+    var ethUsd = j.exchange_rate ? Number(j.exchange_rate) : null;
+    var ok = (j.status === 'ok' || j.status === 'success');
+    return {
+      chain: 'ETH', txid: origTxid, txidShort: addrShort(origTxid),
+      explorerUrl: 'https://etherscan.io/tx/' + origTxid,
+      from: from, to: to, nativeSymbol: 'ETH', nativeValue: value,
+      nativeUsd: (value > 0 && ethUsd != null) ? value * ethUsd : null, ethUsd: ethUsd,
+      transfers: tts,
+      fee: fee, feeSymbol: 'ETH', feeUsd: (ethUsd != null) ? fee * ethUsd : null,
+      confirmed: ok, success: ok,
+      blockHeight: j.block_number || null,
+      timestamp: j.timestamp ? Date.parse(j.timestamp) : null,
+      confirmations: j.confirmations != null ? Number(j.confirmations) : null,
+      txCall: (j.decoded_input && j.decoded_input.method_call) || j.method || (tts.length ? 'transfer(address,uint256)' : ''),
+      contractLabel: '',
+      riskFlag: null, riskNote: ''
+    };
+  }
+
+  function parseEthplorer(ep, origTxid){
+    var ops = (ep.operations || []).filter(function(op){ return op && op.type === 'transfer' && op.tokenInfo; });
+    var tts = ops.map(function(op){
+      var dec = Number(op.tokenInfo.decimals || 18);
+      var amount = Number(op.value || 0) / Math.pow(10, dec);
+      var rate = (op.tokenInfo.price && op.tokenInfo.price.rate) ? Number(op.tokenInfo.price.rate) : null;
+      return {
+        from: op.from || null, to: op.to || null, amount: amount, decimals: dec,
+        symbol: op.tokenInfo.symbol || '?', name: op.tokenInfo.name || '',
+        contract: op.tokenInfo.address || null,
+        usd: (rate != null && isFinite(rate)) ? amount * rate : null
+      };
+    });
+    var value = Number(ep.value || 0);
+    var fee = (Number(ep.gasUsed || 0) * Number(ep.gasPrice || 0)) / 1e18;
+    var ok = !!ep.success;
+    return {
+      chain: 'ETH', txid: origTxid, txidShort: addrShort(origTxid),
+      explorerUrl: 'https://etherscan.io/tx/' + origTxid,
+      from: ep.from || null, to: ep.to || null,
+      nativeSymbol: 'ETH', nativeValue: value, nativeUsd: null, ethUsd: null,
+      transfers: tts,
+      fee: fee, feeSymbol: 'ETH', feeUsd: null,
+      confirmed: ok, success: ok,
+      blockHeight: ep.blockNumber || null,
+      timestamp: ep.timestamp ? ep.timestamp * 1000 : null,
+      confirmations: ep.confirmations != null ? Number(ep.confirmations) : null,
+      txCall: ep.functionName || ep.methodId || (tts.length ? 'transfer(address,uint256)' : ''),
+      contractLabel: '',
+      riskFlag: null, riskNote: ''
+    };
+  }
+
+  function parseBlockchair(dta, ctx, origTxid){
+    var t = dta.transaction || {};
+    var value = Number(t.value || 0) / 1e18;
+    var fee = Number(t.fee || 0) / 1e18;
+    var ts = t.time ? Date.parse(String(t.time).replace(' ', 'T') + 'Z') : null;
+    var input = String(t.input_hex || '').toLowerCase();
+    var tts = [];
+    if (input.indexOf('a9059cbb') === 0 && input.length >= 136) {
+      var toAddr = '0x' + input.slice(8 + 24, 8 + 64);
+      var rawVal = null;
+      try { rawVal = BigInt('0x' + input.slice(72, 136)).toString(); } catch (eB){ rawVal = null; }
+      tts.push({
+        from: t.sender || null, to: toAddr, amount: null, decimals: null,
+        symbol: 'ERC-20', name: '토큰 컨트랙트 호출', contract: t.recipient || null,
+        usd: null, raw: rawVal
+      });
+    }
+    var ethUsd = (ctx && ctx.market_price_usd) ? Number(ctx.market_price_usd) : null;
+    var failed = !!t.failed;
+    return {
+      chain: 'ETH', txid: origTxid, txidShort: addrShort(origTxid),
+      explorerUrl: 'https://etherscan.io/tx/' + origTxid,
+      from: t.sender || null, to: t.recipient || null,
+      nativeSymbol: 'ETH', nativeValue: value,
+      nativeUsd: (value > 0 && ethUsd != null) ? value * ethUsd : null, ethUsd: ethUsd,
+      transfers: tts,
+      fee: fee, feeSymbol: 'ETH', feeUsd: (ethUsd != null) ? fee * ethUsd : null,
+      confirmed: !failed, success: !failed,
+      blockHeight: t.block_id || null,
+      timestamp: ts, confirmations: null,
+      txCall: (tts.length ? 'transfer(address,uint256) (calldata 기준)' : ''),
+      contractLabel: '',
+      riskFlag: null, riskNote: ''
+    };
+  }
+
+  async function fetchETH(txid, tried){
+    tried = tried || [];
+    var low = txid.toLowerCase();
+    var n = null;
+
+    /*
+       curl 검증 결과(2026-12-19): eth.blockscout.com 은 200/500 이 번갈아 나오는 불안정 상태.
+       → 1순위는 안정적으로 응답하는 Ethplorer(토큰 전송 포함), 실패 시 Blockscout,
+         그다음 Blockchair 순으로 자동 대체한다. 어느 소스를 썼는지 화면에 그대로 표시한다.
+    */
+
+    /* 1) Ethplorer (ERC-20 operations 포함) */
+    try {
+      var ep = await jget('https://api.ethplorer.io/getTxInfo/' + low + '?apiKey=freekey', 12000);
+      if (ep && ep.error) throw liveErr('notfound', 'Ethereum 메인넷에서 트랜잭션을 찾지 못했습니다.');
+      if (!ep || !ep.hash) throw liveErr('notfound', 'Ethplorer 응답에 트랜잭션이 없습니다.');
+      n = parseEthplorer(ep, txid);
+      n.source = 'Ethplorer'; n.sourceShort = 'Ethplorer';
+    } catch (e1) {
+      tried.push('Ethplorer ' + (e1.status ? 'HTTP ' + e1.status : (e1.kind || '오류')));
+    }
+
+    /* 2) Blockscout v2 (브리프 지정 후보 — 응답이 정상일 때 사용) */
+    if (!n) {
+      try {
+        var j = await jget('https://eth.blockscout.com/api/v2/transactions/' + low, 9000);
+        if (j && j.hash && String(j.hash).toLowerCase() === low) {
+          n = parseBlockscout(j, txid);
+          n.source = 'Blockscout'; n.sourceShort = 'Blockscout';
+          n.sourceNote = 'Ethplorer 오류 → Blockscout 자동 대체';
+        } else {
+          throw liveErr('notfound', 'Blockscout 응답에 트랜잭션이 없습니다.');
+        }
+      } catch (e0) {
+        tried.push('Blockscout ' + (e0.status ? 'HTTP ' + e0.status : (e0.kind || '오류')));
+      }
+    }
+
+    /* 3) Blockchair (2차 대체) */
+    if (!n) {
+      try {
+        var b = await jget('https://api.blockchair.com/ethereum/dashboards/transaction/' + low, 12000);
+        var dta = (b && b.data) ? b.data[low] : null;
+        if (!dta || !dta.transaction) throw liveErr('notfound', 'Ethereum 메인넷에서 트랜잭션을 찾지 못했습니다.');
+        n = parseBlockchair(dta, b.context || null, txid);
+        n.source = 'Blockchair'; n.sourceShort = 'Blockchair';
+        n.sourceNote = 'Ethplorer · Blockscout 오류 → Blockchair 자동 대체';
+      } catch (e2) {
+        tried.push('Blockchair ' + (e2.status ? 'HTTP ' + e2.status : (e2.kind || '오류')));
+      }
+    }
+
+    if (!n) {
+      var anyNet = /timeout|오류|HTTP 5/.test(tried.join(' '));
+      if (anyNet) throw liveErr('network', 'Ethereum 공개 API(Blockscout · Ethplorer · Blockchair)가 모두 응답하지 않았습니다. 잠시 후 다시 시도하세요.');
+      throw liveErr('notfound', 'Ethereum 메인넷에서 트랜잭션을 찾지 못했습니다. TXID를 확인하세요.');
+    }
+
+    await applyEthLabels(n, tried);
+
+    /* ETH 시세 — 수수료·네이티브 금액의 USD 환산용 (실패해도 조회 결과는 유지) */
+    if (n.ethUsd == null) {
+      try {
+        var st = await jget('https://api.blockchair.com/ethereum/stats', 8000);
+        if (st && st.data && st.data.market_price_usd) {
+          n.ethUsd = Number(st.data.market_price_usd);
+          if (n.feeUsd == null && n.fee != null) n.feeUsd = n.fee * n.ethUsd;
+          if (n.nativeUsd == null && n.nativeValue > 0) n.nativeUsd = n.nativeValue * n.ethUsd;
+        }
+      } catch (ePrice){}
+    }
+
+    finishIo(n);
+    return n;
+  }
+
+  async function applyEthLabels(n, tried){
+    var addrs = [];
+    [n.from, n.to].forEach(function(a){ if (a) addrs.push(a); });
+    (n.transfers || []).forEach(function(t){ if (t.from) addrs.push(t.from); if (t.to) addrs.push(t.to); if (t.contract) addrs.push(t.contract); });
+    var uniq = [], seen = {};
+    addrs.forEach(function(a){ var k = String(a).toLowerCase(); if (!seen[k]) { seen[k] = 1; uniq.push(a); } });
+    var unknown = uniq.filter(function(a){ return !ETH_BUILTIN[String(a).toLowerCase()]; });
+
+    /* Blockscout 주소 API 라벨 조회 — 이번 세션에서 Blockscout 트랜잭션 조회가 성공했을 때만 시도한다.
+       (응답이 불안정한 상태에서 호출하면 실패 로그만 쌓이고 라벨도 못 얻는다) */
+    var found = {};
+    if (n.source === 'Blockscout') {
+      await Promise.all(unknown.slice(0, 2).map(function(a){
+        return jget('https://eth.blockscout.com/api/v2/addresses/' + a, 4000).then(function(aj){
+          if (aj && (aj.name || aj.is_contract)) {
+            found[String(a).toLowerCase()] = {
+              label: (aj.name ? String(aj.name) : '스마트컨트랙트') + (aj.is_contract ? ' (컨트랙트)' : ''),
+              kind: 'blockscout'
+            };
+          }
+        }).catch(function(){});
+      }));
+    }
+
+    n.labelOf = function(a){
+      if (!a) return null;
+      var k = String(a).toLowerCase();
+      if (ETH_BUILTIN[k]) return ETH_BUILTIN[k];
+      if (found[k]) return found[k];
+      return null;
+    };
+    /* 컨트랙트 라벨 */
+    if (n.transfers && n.transfers.length && n.transfers[0].contract) {
+      var ck = String(n.transfers[0].contract).toLowerCase();
+      var cl = ETH_BUILTIN[ck] || found[ck];
+      n.contractLabel = cl ? cl.label : ((n.transfers[0].name || '') + ' (' + (n.transfers[0].symbol || '?') + ')');
+    }
+  }
+
+  /* =====================================================================
+     TRON — Tronscan
+     ===================================================================== */
+  async function fetchTRON(txid, tried){
+    tried = tried || [];
+    var j;
+    try {
+      j = await jget('https://apilist.tronscanapi.com/api/transaction-info?hash=' + txid, 13000);
+    } catch (e) {
+      if (e.status === 429 || (e.body && e.body.indexOf('allowed_rps') >= 0)) {
+        var m = /suspended for\s+(\d+)\s*s/i.exec(e.body || '');
+        var wait = m ? Number(m[1]) : 30;
+        if (!isFinite(wait) || wait < 1) wait = 30;
+        if (wait > 120) wait = 120;
+        throw liveErr('ratelimit', 'Tronscan 요청 한도(약 3회/초)를 초과했습니다. 약 ' + wait + '초 뒤 자동으로 다시 시도합니다.', { retryAfter: wait });
+      }
+      tried.push('Tronscan ' + (e.status ? 'HTTP ' + e.status : (e.kind || '오류')));
+      if (e.kind === 'timeout') throw liveErr('timeout', 'Tronscan 공개 API 응답 시간 초과');
+      throw liveErr('network', 'Tronscan 공개 API에 연결하지 못했습니다.');
+    }
+    if (!j || !j.hash) throw liveErr('notfound', 'TRON 메인넷에서 트랜잭션을 찾지 못했습니다. TXID를 확인하세요.');
+
+    var owner = j.ownerAddress || null;
+    var contractType = String(j.contractType == null ? '' : j.contractType);
+
+    var rawTts = [];
+    if (Array.isArray(j.trc20TransferInfo) && j.trc20TransferInfo.length) rawTts = j.trc20TransferInfo;
+    else if (j.tokenTransferInfo && typeof j.tokenTransferInfo === 'object' && Object.keys(j.tokenTransferInfo).length) rawTts = [j.tokenTransferInfo];
+    else if (Array.isArray(j.transfersAllList) && j.transfersAllList.length) rawTts = j.transfersAllList;
+
+    var tts = rawTts.map(function(t){
+      var dec = Number(t.decimals == null ? 6 : t.decimals);
+      var amount = Number(t.amount_str || 0) / Math.pow(10, dec);
+      var usd = null;
+      var cur = (t.usdValue && t.usdValue.current) ? t.usdValue.current : null;
+      if (cur && cur.amountInUsd != null) { var v = Number(cur.amountInUsd); if (isFinite(v)) usd = v; }
+      return {
+        from: t.from_address || owner, to: t.to_address || null,
+        amount: amount, decimals: dec,
+        symbol: t.symbol || 'TOKEN', name: t.name || '',
+        contract: t.contract_address || null, usd: usd
+      };
+    });
+
+    var nativeValue = 0;
+    if (contractType === '1' && j.contractData) {
+      nativeValue = Number(j.contractData.amount || 0) / 1e6;
+    } else if (j.trigger_info && Number(j.trigger_info.call_value || 0) > 0) {
+      nativeValue = Number(j.trigger_info.call_value) / 1e6;
+    }
+    var toAddr = j.toAddress || (j.contractData && j.contractData.to_address) || null;
+
+    var cost = j.cost || {};
+    var feeSun = Number(cost.net_fee || 0) + Number(cost.energy_fee || 0);
+    var fee = feeSun / 1e6;
+
+    var confirmed = (j.confirmed === true || j.confirmed === 'true');
+    var success = (String(j.contractRet || '').toUpperCase() === 'SUCCESS') && !j.revert;
+
+    var addrTag = j.addressTag || {};
+    var contractInfo = j.contractInfo || {};
+    var labelOf = function(addr){
+      if (!addr) return null;
+      if (addrTag[addr]) return { label: String(addrTag[addr]), kind: 'exchange' };
+      var ci = contractInfo[addr];
+      if (ci) {
+        var l = ci.publicTag || ci.tag1 || ci.name;
+        if (l) return { label: String(l), kind: 'contract' };
+      }
+      if (TRON_BUILTIN[addr]) return TRON_BUILTIN[addr];
+      return null;
+    };
+
+    var risk = (j.riskTransaction === true);
+    if (!risk && j.normalAddressInfo) {
+      Object.keys(j.normalAddressInfo).forEach(function(a){ if (j.normalAddressInfo[a] && j.normalAddressInfo[a].risk === true) risk = true; });
+    }
+
+    var contractLabel = '';
+    if (tts.length && tts[0].contract) {
+      var cl = labelOf(tts[0].contract);
+      contractLabel = cl ? cl.label : ((tts[0].name || '') + ' (' + tts[0].symbol + ')');
+    }
+
+    var n = {
+      chain: 'TRON', txid: txid, txidShort: addrShort(txid),
+      explorerUrl: 'https://tronscan.org/#/transaction/' + txid,
+      source: 'Tronscan', sourceShort: 'Tronscan', sourceNote: '',
+      from: owner, to: toAddr,
+      nativeSymbol: 'TRX', nativeValue: nativeValue, nativeUsd: null,
+      transfers: tts,
+      fee: fee, feeSymbol: 'TRX', feeUsd: null,
+      confirmed: confirmed, success: success,
+      blockHeight: j.block ? Number(j.block) : null,
+      timestamp: j.timestamp ? Number(j.timestamp) : null,
+      confirmations: j.confirmations != null ? Number(j.confirmations) : null,
+      txCall: (j.trigger_info && j.trigger_info.method) ? String(j.trigger_info.method) : '',
+      contractLabel: contractLabel,
+      riskFlag: risk, riskNote: risk ? 'Tronscan riskTransaction=true' : '',
+      labelOf: labelOf
+    };
+    finishIo(n);
+    return n;
+  }
+
+  /* =====================================================================
+     공통 정규화 — 입력/출력 목록 만들기
+     ===================================================================== */
+  function finishIo(n){
+    var inMap = {}, outMap = {}, inOrder = [], outOrder = [];
+    function push(map, order, addr, sym, amt, usd){
+      if (!addr) return;
+      var k = addr + '|' + sym;
+      if (!map[k]) {
+        var lb = n.labelOf ? n.labelOf(addr) : null;
+        map[k] = { addr: addr, label: lb ? lb.label : null, labelKind: lb ? lb.kind : null, symbol: sym, amount: 0, usd: 0, hasUsd: false, count: 0 };
+        order.push(k);
+      }
+      map[k].amount += Number(amt) || 0;
+      map[k].count++;
+      if (usd != null && isFinite(usd)) { map[k].usd += usd; map[k].hasUsd = true; }
+    }
+    (n.transfers || []).forEach(function(t){
+      push(inMap, inOrder, t.from, t.symbol, t.amount, t.usd);
+      push(outMap, outOrder, t.to, t.symbol, t.amount, t.usd);
+    });
+    if (n.nativeValue > 0) {
+      push(inMap, inOrder, n.from, n.nativeSymbol, n.nativeValue, n.nativeUsd);
+      push(outMap, outOrder, n.to, n.nativeSymbol, n.nativeValue, n.nativeUsd);
+    }
+    var fin = function(map, order){
+      return order.map(function(k){
+        var x = map[k];
+        x.usd = x.hasUsd ? x.usd : null;
+        return x;
+      }).sort(function(a, b){ return (b.usd || 0) - (a.usd || 0) || b.amount - a.amount; });
+    };
+    n.inputs = fin(inMap, inOrder);
+    n.outputs = fin(outMap, outOrder);
+
+    var bySym = {};
+    (n.outputs || []).forEach(function(o){ bySym[o.symbol] = (bySym[o.symbol] || 0) + (o.amount || 0); });
+    n.tokenSymbols = Object.keys(bySym);
+    var parts = n.tokenSymbols.map(function(s){
+      var dec = (s === 'USDT' || s === 'USDC' || s === 'DAI') ? 2 : (s === 'BTC' ? 8 : 6);
+      return fmtCoin(bySym[s], dec) + ' ' + s;
+    });
+    n.amountMain = parts.length ? parts.join(' + ') : '—';
+
+    var usdSum = 0, hasUsd = false;
+    (n.outputs || []).forEach(function(o){ if (o.usd != null) { usdSum += o.usd; hasUsd = true; } });
+    n.amountUsd = hasUsd ? usdSum : null;
+
+    n.rawInCount = (n.inputs || []).reduce(function(s, x){ return s + x.count; }, 0);
+    n.rawOutCount = (n.outputs || []).reduce(function(s, x){ return s + x.count; }, 0);
+    if (n.feeUsd == null && n.ethUsd != null && n.fee != null) n.feeUsd = n.fee * n.ethUsd;
+    if (n.amountUsd != null && n.amountUsd >= 100000) { /* flag computed later */ }
+  }
+
+  /* =====================================================================
+     RENDER — KPI / flow / checks / claims / memo
+     ===================================================================== */
+  function lowerLabel(x){
+    return x && x.label ? String(x.label).toLowerCase() : '';
+  }
+  function isExchangeLabel(x){
+    if (!x || !x.label) return false;
+    if (x.labelKind === 'exchange') return true;
+    return /hot ?wallet|거래소|exchange|binance|upbit|bithumb|okx|bybit|coinbase|kraken|gate\.io|huobi|vir8/.test(lowerLabel(x));
+  }
+  function labelChip(x, extraCls){
+    if (!x || !x.label) return '';
+    return '<span class="flabel' + (isExchangeLabel(x) ? ' warn' : '') + (extraCls ? ' ' + extraCls : '') + '">' + esc(x.label) + '</span>';
+  }
+
+  function renderLive(n, ms){
+    renderKpis(n, ms);
+    renderFlow(n);
+    var checks = buildLiveChecks(n);
+    renderChecks(checks);
+    var claims = buildLiveClaims(n);
+    renderClaims(claims);
+    renderMemo(n, checks, claims);
+    el('liveResult').classList.remove('hidden');
+    requestAnimationFrame(function(){ drawFlowLinks(); });
+    window.setTimeout(drawFlowLinks, 150);
+  }
+
+  function renderKpis(n, ms){
+    var cards = [];
+    var conf = (n.confirmations != null) ? (' · 컨펌 ' + group(n.confirmations) + '회') : '';
+    cards.push({
+      k: '체인 · 상태', tone: n.confirmed ? 'ok' : 'warn',
+      v: n.chain + ' · ' + (n.confirmed ? '확정' : (n.success === false ? '실패/미확정' : '미확정')),
+      d: (n.blockHeight ? '블록 ' + group(n.blockHeight) : '블록 —') + conf + ' · ' + fmtTs(n.timestamp)
+    });
+    var usdTxt = (n.amountUsd != null)
+      ? fmtUsd(n.amountUsd) + (fmtKrw(n.amountUsd) ? ' · ≈ ' + fmtKrw(n.amountUsd) : '')
+      : 'USD 환산 불가 (공개 시세 미응답)';
+    cards.push({ k: '이동 금액', tone: '', v: n.amountMain, cls: 'mono', d: usdTxt });
+    cards.push({ k: '수수료', tone: '', v: fmtCoin(n.fee, 8) + ' ' + n.feeSymbol, cls: 'mono', d: (n.feeUsd != null) ? fmtUsd(n.feeUsd) + (fmtKrw(n.feeUsd) ? ' · ≈ ' + fmtKrw(n.feeUsd) : '') : '네트워크 수수료' });
+    cards.push({
+      k: '입력 → 출력', tone: '', v: n.inputs.length + ' → ' + n.outputs.length,
+      d: '집계 주소 기준 · 원본 ' + (n.rawInCount || 0) + '입력 / ' + (n.rawOutCount || 0) + '출력' + ((n.hop2 && n.hop2.length) ? ' · 2-hop ' + n.hop2.length + '건 역추적' : '')
+    });
+    cards.push({
+      k: '데이터 출처', tone: '', v: n.sourceShort, cls: 'mono',
+      d: (n.sourceNote ? n.sourceNote + ' · ' : '') + '조회 ' + fmtClock(new Date(LIVE.lastQueryAt || Date.now())) + ' · ' + (ms != null ? ms + 'ms' : '')
+    });
+    el('kpiGrid').innerHTML = cards.map(function(c){
+      return '<div class="kpi ' + (c.tone ? 'tone-' + c.tone : '') + '">' +
+        '<div class="k">' + esc(c.k) + '</div>' +
+        '<div class="v ' + (c.cls || '') + '">' + esc(c.v) + '</div>' +
+        '<div class="d">' + esc(c.d) + '</div></div>';
+    }).join('');
+  }
+
+  function renderFlow(n){
+    el('flowTag').textContent = n.chain + ' · ' + (n.confirmed ? '확정' : '미확정');
+
+    var src = '<div class="flow-colhead">직전 출처 · INPUTS</div>';
+    if (!n.inputs.length) src += '<div class="fnode fnode-src"><div class="faddr">입력 정보 없음</div></div>';
+    n.inputs.slice(0, 6).forEach(function(x){ src += flowNodeSrc(n, x); });
+    if (n.inputs.length > 6) src += '<div class="flow-more">… 외 ' + (n.inputs.length - 6) + '개 입력</div>';
+    el('flowSrc').innerHTML = src;
+
+    el('flowTx').innerHTML = '<div class="flow-colhead">해당 트랜잭션 · TX</div>' + flowNodeTx(n);
+
+    var dst = '<div class="flow-colhead">수신 지갑 · 토큰 전송 · OUTPUTS</div>';
+    if (!n.outputs.length) dst += '<div class="fnode fnode-dst"><div class="faddr">출력 정보 없음</div></div>';
+    n.outputs.slice(0, 6).forEach(function(x, i){ dst += flowNodeDst(n, x, i); });
+    if (n.outputs.length > 6) dst += '<div class="flow-more">… 외 ' + (n.outputs.length - 6) + '개</div>';
+    el('flowDst').innerHTML = dst;
+  }
+
+  function flowNodeSrc(n, x){
+    var h = '<div class="fnode fnode-src">';
+    var tag = (n.chain === 'BTC') ? ('입력' + (x.count > 1 ? ' × ' + x.count : '')) : ('송신' + (x.count > 1 ? ' × ' + x.count : ''));
+    h += '<div class="fnode-top"><span class="fchip blue">' + esc(tag) + '</span>' + labelChip(x) + '</div>';
+    h += '<div class="faddr mono" title="' + esc(x.addr) + '">' + esc(addrShort(x.addr)) + '</div>';
+    h += '<div class="famt mono">' + esc(fmtCoin(x.amount, x.symbol === 'BTC' ? 8 : 4) + ' ' + x.symbol) + '</div>';
+    if (x.usd != null) h += '<span class="fsub">≈ ' + esc(fmtUsd(x.usd)) + (fmtKrw(x.usd) ? ' · ≈ ' + esc(fmtKrw(x.usd)) : '') + '</span>';
+    var hops = (n.hop2 || []).filter(function(hh){ return hh.viaAddrs && hh.viaAddrs.indexOf(x.addr) >= 0; });
+    if (hops.length) {
+      h += '<div class="fhop"><span class="fhop-t">↳ 2-HOP 전 출처 (이전 입력 tx)</span>';
+      hops.slice(0, 4).forEach(function(hh){
+        h += '<div><b class="mono">' + esc(addrShort(hh.addr)) + '</b> · ' + esc(fmtCoin(hh.amount, 8)) + ' BTC <span class="mono" style="color:var(--dim)">(tx ' + esc(addrShort(hh.txid)) + ')</span></div>';
+      });
+      h += '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function flowNodeTx(n){
+    var h = '<div class="fnode fnode-tx">';
+    h += '<div class="fnode-top"><span class="fchip ok">' + esc(n.chain) + '</span>' +
+      '<span class="fchip ' + (n.confirmed ? 'ok' : 'warn') + '">' + (n.confirmed ? '확정' : '미확정') + '</span>' +
+      (n.success === false ? '<span class="fchip warn">실패</span>' : '') +
+      ((n.hop2 && n.hop2.length) ? '<span class="fchip blue">2-hop × ' + n.hop2.length + '</span>' : '') + '</div>';
+    h += '<div class="ftxid" title="' + esc(n.txid) + '">' + esc(midShort(n.txid, 14, 8)) + '</div>';
+    h += '<div class="fmeta">블록 <b>' + (n.blockHeight ? group(n.blockHeight) : '—') + '</b>' + (n.confirmations != null ? ' · 컨펌 ' + group(n.confirmations) + '회' : '') + '</div>';
+    h += '<div class="fmeta">' + esc(fmtTs(n.timestamp)) + '</div>';
+    h += '<div class="fmeta">수수료 <b>' + esc(fmtCoin(n.fee, 8) + ' ' + n.feeSymbol) + '</b>' + (n.feeUsd != null ? ' (' + esc(fmtUsd(n.feeUsd)) + ')' : '') + '</div>';
+    if (n.txCall) h += '<div class="fmeta">호출 <b>' + esc(n.txCall) + '</b></div>';
+    if (n.contractLabel) h += '<div class="fmeta">토큰 <b>' + esc(n.contractLabel) + '</b></div>';
+    h += '<div class="fmeta" style="margin-top:6px"><a href="' + esc(n.explorerUrl) + '" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none;font-weight:700">익스플로러에서 보기 ↗</a></div>';
+    h += '</div>';
+    return h;
+  }
+
+  function flowNodeDst(n, x, i){
+    var h = '<div class="fnode fnode-dst">';
+    var tag = (n.chain === 'BTC') ? ('출력 ' + (x.idx != null ? x.idx : i)) : (x.symbol === 'BTC' ? '수신' : (x.symbol || '수신') + ' 수신');
+    h += '<div class="fnode-top"><span class="fchip violet">' + esc(tag) + '</span>' +
+      (x.sameAsInput ? '<span class="fchip">동일 주소 · 거스름 추정</span>' : '') +
+      labelChip(x) + '</div>';
+    h += '<div class="faddr mono" title="' + esc(x.addr) + '">' + esc(addrShort(x.addr)) + '</div>';
+    h += '<div class="famt mono">' + esc(fmtCoin(x.amount, x.symbol === 'BTC' ? 8 : 2) + ' ' + x.symbol) + '</div>';
+    if (x.usd != null) h += '<span class="fsub">≈ ' + esc(fmtUsd(x.usd)) + (fmtKrw(x.usd) ? ' · ≈ ' + esc(fmtKrw(x.usd)) : '') + '</span>';
+    h += '</div>';
+    return h;
+  }
+
+  function drawFlowLinks(){
+    var wrap = el('flowWrap'), svg = el('flowSvg');
+    if (!wrap || !svg) return;
+    if (window.innerWidth < 881 || wrap.offsetParent === null) { svg.innerHTML = ''; return; }
+    var wr = wrap.getBoundingClientRect();
+    var W = Math.round(wr.width), H = Math.round(wr.height);
+    if (!W || !H) return;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    var txNode = wrap.querySelector('.fnode-tx');
+    if (!txNode) return;
+    var tr = txNode.getBoundingClientRect();
+    var tl = { x: tr.left - wr.left, y: tr.top - wr.top + tr.height / 2 };
+    var trr = { x: tr.right - wr.left, y: tr.top - wr.top + tr.height / 2 };
+
+    /* 직선(수평) 경로에서도 확실히 보이도록 단색 stroke + 화살표 마커를 사용한다
+       (objectBoundingBox 그라디언트는 높이 0인 수평 path에서 렌더되지 않음) */
+    var out = '<defs>' +
+      '<marker id="ar1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5B9BFF"/></marker>' +
+      '<marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#A78BFA"/></marker>' +
+      '</defs>';
+    var d = '';
+    function curve(x1, y1, x2, y2, color, marker){
+      var dx = Math.max(26, Math.abs(x2 - x1) * 0.55);
+      return '<path d="M ' + x1.toFixed(1) + ' ' + y1.toFixed(1) +
+        ' C ' + (x1 + dx).toFixed(1) + ' ' + y1.toFixed(1) + ', ' + (x2 - dx).toFixed(1) + ' ' + y2.toFixed(1) + ', ' + x2.toFixed(1) + ' ' + y2.toFixed(1) +
+        '" fill="none" stroke="' + color + '" stroke-opacity=".85" stroke-width="1.8" stroke-linecap="round" marker-end="url(#' + marker + ')"/>';
+    }
+    wrap.querySelectorAll('#flowSrc .fnode').forEach(function(nd){
+      var b = nd.getBoundingClientRect();
+      d += curve(b.right - wr.left, b.top - wr.top + b.height / 2, tl.x - 2, tl.y, '#5B9BFF', 'ar1');
+    });
+    wrap.querySelectorAll('#flowDst .fnode').forEach(function(nd){
+      var b = nd.getBoundingClientRect();
+      d += curve(trr.x + 2, trr.y, b.left - wr.left, b.top - wr.top + b.height / 2, '#A78BFA', 'ar2');
+    });
+    svg.innerHTML = out + d;
+  }
+
+  /* ---------------- AML checklist ---------------- */
+  function buildLiveChecks(n){
+    var out = [];
+    var usd = n.amountUsd;
+    var syms = (n.tokenSymbols || []).join(' ');
+    var isStable = /USDT|USDC|DAI|BUSD|TUSD/i.test(syms);
+    var allNodes = (n.inputs || []).map(function(x){ return { side: '입력', addr: x.addr, label: x.label, labelKind: x.labelKind }; })
+      .concat((n.outputs || []).map(function(x){ return { side: '출력', addr: x.addr, label: x.label, labelKind: x.labelKind }; }));
+    var labeled = allNodes.filter(isExchangeLabel);
+
+    /* 1. 온체인 기록 */
+    if (n.confirmed && n.success !== false) {
+      out.push({ tone: 'ok', tag: '확인', title: '온체인 이동 기록 확인',
+        detail: n.chain + ' 메인넷에서 tx 확정 · 블록 ' + (n.blockHeight ? group(n.blockHeight) : '—') +
+          (n.confirmations != null ? ' · 컨펌 ' + group(n.confirmations) + '회' : '') + ' · ' + fmtTs(n.timestamp) +
+          '. 단, 온체인 기록은 “이동” 사실만 입증합니다.' });
+    } else {
+      out.push({ tone: 'warn', tag: '주의', title: '트랜잭션 미확정 또는 실패',
+        detail: '확정 상태가 아니거나 실행이 실패했습니다. 컨펌 완료 후 다시 조회하세요.' });
+    }
+
+    /* 2. 규모 */
+    if (usd != null && usd >= 100000) {
+      out.push({ tone: 'warn', tag: '주의', title: (isStable ? '스테이블코인 대량 이동' : '고액 자산 이동') + ' — ' + fmtUsd(usd),
+        detail: (isStable ? '스테이블코인 ' : '') + '약 ' + fmtUsd(usd) + (fmtKrw(usd) ? ' (≈ ' + fmtKrw(usd) + ')' : '') +
+          ' 규모로 자동 고액 기준(USD 100,000) 이상입니다. 매각·은행 입금 내역과의 대조 및 거래 목적 소명이 필요합니다.' });
+    } else if (usd != null) {
+      out.push({ tone: 'ok', tag: '확인', title: '이동 규모 확인 — ' + fmtUsd(usd),
+        detail: '공개 시세 기준 ' + fmtUsd(usd) + ' 규모로, 자동 고액 기준(USD 100,000) 미만입니다.' });
+    } else {
+      out.push({ tone: 'info', tag: '참고', title: '이동 규모 — USD 환산 불가',
+        detail: '공개 시세를 불러오지 못해 USD 환산을 표시하지 않습니다. 금액 합계는 위 KPI를 참고하세요.' });
+    }
+
+    /* 3. 거래소 핫월렛 경유 */
+    if (labeled.length) {
+      out.push({ tone: 'warn', tag: '주의', title: '거래소·서비스 핫월렛 경유 확인',
+        detail: labeled.map(function(l){ return l.side + ' ' + addrShort(l.addr) + ' → ' + l.label; }).join(' / ') +
+          '. 거래소 계정 출금·입금 내역서로 고객 귀속·소유권을 확인해야 합니다.' });
+    } else {
+      out.push({ tone: 'info', tag: '참고', title: '거래소 핫월렛 라벨 없음',
+        detail: '관련 주소에 공개 거래소·서비스 핫월렛 라벨이 없습니다. 개인지갑·중개지갑(믹서 포함) 여부는 라벨만으로 단정할 수 없어 지갑 소유권 증빙이 필요합니다.' });
+    }
+
+    /* 4. 다중 홉 / 복수 전송 */
+    if (n.chain === 'BTC') {
+      var addrCount = (n.inputs || []).length;
+      var rawIn = n.rawInCount || 0;
+      if (rawIn > 1 || addrCount > 1) {
+        out.push({ tone: 'warn', tag: '주의', title: '다중 입력 · 다중 홉 주의',
+          detail: '입력 ' + rawIn + '건(주소 ' + addrCount + '개)' + ((n.hop2 && n.hop2.length) ? ' · 이전 입력 tx 역추적 ' + n.hop2.length + '건' : '') +
+            '. 중개지갑·믹서·UTXO 통합 패턴 여부를 점검하고, 2-hop 전 출처의 소유권을 추가 확인하세요.' });
+      } else {
+        out.push({ tone: 'ok', tag: '확인', title: '단일 입력 — 다중 홉 없음', detail: '입력 1건 · 주소 1개로 단일 출처에서 출발했습니다.' });
+      }
+    } else {
+      var tc = (n.transfers || []).length;
+      if (tc > 1) {
+        out.push({ tone: 'warn', tag: '주의', title: '복수 토큰 전송 · 경유 컨트랙트 주의',
+          detail: '토큰 전송 ' + tc + '건이 한 트랜잭션에 포함되어 있습니다. 스왑·중개 컨트랙트 경유 여부를 확인하세요.' });
+      } else if (tc === 1) {
+        out.push({ tone: 'ok', tag: '확인', title: '단일 토큰 전송 (표준 컨트랙트 호출)',
+          detail: '토큰 컨트랙트 ' + (n.contractLabel || '') + '의 transfer 호출 1건으로, 단일 수신자에게 전송되었습니다.' });
+      } else {
+        out.push({ tone: 'ok', tag: '확인', title: '단일 네이티브 전송', detail: '토큰 전송 없이 네이티브 자산 1건이 전송되었습니다.' });
+      }
+    }
+
+    /* 5. 위험·제재 자동 표시 */
+    if (n.riskFlag === true) {
+      out.push({ tone: 'bad', tag: '소명 필요', title: '위험 표시 감지 — 제재·위험 주소 확인 필요',
+        detail: '데이터 소스가 위험(risk) 표시를 반환했습니다. 제재(OFAC)·위험 주소 스크리닝을 별도 도구로 즉시 확인하세요.' });
+    } else if (n.riskFlag === false) {
+      out.push({ tone: 'info', tag: '참고', title: '자동 위험 표시 없음',
+        detail: '데이터 소스(Tronscan)의 위험 표시는 없음. 다만 제재·위험 주소 스크리닝은 별도 도구로 확인해야 합니다.' });
+    } else {
+      out.push({ tone: 'info', tag: '참고', title: '위험·제재 자동 스크리닝 미제공',
+        detail: '이 체인의 공개 API는 위험 표시를 제공하지 않습니다. 제재(OFAC)·위험 주소 스크리닝은 별도 도구로 확인해야 합니다.' });
+    }
+
+    /* 6. [갭] 지갑 소유권 */
+    var sendAddr = (n.inputs && n.inputs[0]) ? addrShort(n.inputs[0].addr) : '송신 지갑';
+    out.push({ tone: 'bad', tag: '소명 필요', title: '[갭] 지갑 소유권 증빙 미확인',
+      detail: '송신 지갑 ' + sendAddr + '이(가) 고객 본인 소유라는 증빙이 온체인으로는 확인되지 않습니다 — 전자서명 메시지 또는 거래소 계정 내역(본인 명의) 별도 제출이 필요합니다.' });
+
+    /* 7. [갭] 최초 취득자금 */
+    out.push({ tone: 'bad', tag: '소명 필요', title: '[갭] 최초 취득자금(원화) 출처 미확인',
+      detail: '매수 원화의 출처(급여 원천징수영수증 · 예적금 해지 내역 · 증여세 신고서 · 계좌 이체 내역 등)는 온체인으로 확인할 수 없습니다 — 별도 서류 제출이 필요합니다.' });
+
+    /* 8. 매각·은행 입금 대조 */
+    out.push({ tone: 'warn', tag: '주의', title: '매각 대금 · 은행 입금 대조 필요',
+      detail: '온체인 이동 금액은 거래소 매도 체결금·수수료 차감 후 은행 입금액과 다를 수 있습니다. 거래소 매도·출금 내역서와 은행 입금 내역을 대조해야 합니다.' });
+
+    return out;
+  }
+
+  function renderChecks(checks){
+    var ok = 0, warn = 0, bad = 0;
+    checks.forEach(function(c){ if (c.tone === 'ok') ok++; else if (c.tone === 'warn') warn++; else if (c.tone === 'bad') bad++; });
+    el('clSum').innerHTML = '<span class="pill ok">✓ 확인 ' + ok + '</span>' +
+      '<span class="pill warn">! 주의 ' + warn + '</span>' +
+      '<span class="pill bad">✕ 소명 필요 ' + bad + '</span>';
+    var ico = { ok: '✓', warn: '!', bad: '✕', info: 'i' };
+    el('vCheckList').innerHTML = checks.map(function(c){
+      return '<div class="cl-item"><span class="cl-ico ' + c.tone + '">' + ico[c.tone] + '</span>' +
+        '<div><b>' + esc(c.title) + '<span class="cl-tag ' + c.tone + '">' + esc(c.tag) + '</span></b>' +
+        '<span class="sm">' + esc(c.detail) + '</span></div></div>';
+    }).join('');
+  }
+
+  /* ---------------- claims & memo ---------------- */
+  function ioList(list){
+    return (list || []).map(function(x){
+      var s = addrShort(x.addr) + ' ' + fmtCoin(x.amount, x.symbol === 'BTC' ? 8 : (x.symbol === 'ETH' || x.symbol === 'TRX' ? 6 : 2)) + ' ' + x.symbol +
+        (x.count > 1 ? ' (' + x.count + '건)' : '');
+      if (x.label) s += ' [' + x.label + ']';
+      return s;
+    }).join(' / ');
+  }
+
+  function buildLiveClaims(n){
+    var c = [];
+    c.push({
+      no: '1', tag: '[근거 ①]', title: '온체인상 해당 트랜잭션이 확정·성공하였다', scope: '온체인 = 기록 사실',
+      ev: n.chain + ' tx ' + n.txid + ' · 블록 ' + (n.blockHeight || '—') + ' · ' + fmtTs(n.timestamp) + ' · ' +
+        (n.confirmed ? '확정' : '미확정') + (n.confirmations != null ? ' (컨펌 ' + group(n.confirmations) + '회)' : ''),
+      status: (n.confirmed && n.success !== false) ? { t: '확인', k: 'ok' } : { t: '미확정', k: 'warn' }
+    });
+    c.push({
+      no: '2', tag: '[근거 ②]', title: '입력(출처) 측에서 자금이 출발하였다', scope: '온체인 = 이동만',
+      ev: '입력: ' + (ioList(n.inputs) || '—') +
+        ((n.hop2 && n.hop2.length) ? ' · 2-hop 전 출처: ' + n.hop2.slice(0, 4).map(function(h){ return addrShort(h.addr) + ' ' + fmtCoin(h.amount, 8) + ' BTC'; }).join(', ') : ''),
+      status: { t: '확인(이동)', k: 'ok' }
+    });
+    c.push({
+      no: '3', tag: '[근거 ③]', title: '출력(수신) 측으로 자금이 귀속되었다', scope: '온체인 = 이동만',
+      ev: '출력: ' + (ioList(n.outputs) || '—'),
+      status: { t: '확인(이동)', k: 'ok' }
+    });
+    c.push({
+      no: '4', tag: '[근거 ④-a]', title: '송신 지갑은 고객 본인 소유이다', scope: '별도 서류 = 소유권',
+      ev: '제출 서류 없음 — 전자서명 메시지 · 거래소 계정 내역으로 확인 필요 (온체인으로는 확인 불가)',
+      status: { t: '미확인(갭)', k: 'bad' }
+    });
+    c.push({
+      no: '5', tag: '[근거 ④-b]', title: '최초 취득자금의 원화 출처가 소명된다', scope: '별도 서류 = 최초 취득자금',
+      ev: '제출 서류 없음 — 소득·이체 내역, 증여세 신고서 등으로 확인 필요 (온체인으로는 확인 불가)',
+      status: { t: '미확인(갭)', k: 'bad' }
+    });
+    return c;
+  }
+
+  function renderClaims(claims){
+    el('liveClaims').innerHTML = claims.map(function(c){
+      return '<div class="claim"><div class="claim-t"><span class="tagbox">' + esc(c.tag) + '</span> ' + c.no + ') ' + esc(c.title) + '</div>' +
+        '<div class="claim-e">' + esc(c.ev) + '</div>' +
+        '<div class="claim-m"><span class="claim-scope">입증 범위: ' + esc(c.scope) + '</span>' +
+        '<span class="pill ' + c.status.k + '">' + esc(c.status.t) + '</span></div></div>';
+    }).join('');
+  }
+
+  function buildLiveMemo(n, checks, claims){
+    var L = [];
+    var bar = '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+    var docNo = 'TN-AML-LIVE-' + fmtDateCompact(new Date(LIVE.lastQueryAt || Date.now())) + '-' + String(n.txid).replace(/^0x/i, '').slice(0, 6).toUpperCase();
+    L.push(bar);
+    L.push('TrustNexus · AML 자금출처 검토 의견서 초안 (v2 실시간 온체인 추적)');
+    L.push('문서번호 : ' + docNo);
+    L.push('작성 시각 : ' + fmtTs(LIVE.lastQueryAt || Date.now()) + ' · 자동 생성 초안');
+    L.push('조회 대상 : ' + n.chain + ' 트랜잭션 ' + n.txid);
+    L.push('데이터 출처 : ' + n.source + ' (공개 API 실시간 조회)' + (n.sourceNote ? ' — ' + n.sourceNote : ''));
+    L.push('익스플로러 : ' + n.explorerUrl);
+    L.push(bar);
+    L.push('');
+    L.push('1. 사실관계 — 온체인에서 확인된 것');
+    L.push(' [근거 ①] 트랜잭션 상태: ' + (n.confirmed ? '확정' : '미확정') + (n.success === false ? ' · 실행 실패' : ' · 정상') +
+      ' · 블록 ' + (n.blockHeight || '—') + (n.confirmations != null ? ' · 컨펌 ' + group(n.confirmations) + '회' : '') + ' · ' + fmtTs(n.timestamp));
+    L.push(' [근거 ②] 입력(출처): ' + (ioList(n.inputs) || '—'));
+    if (n.hop2 && n.hop2.length) {
+      L.push(' [근거 ②] 2-hop 전 출처: ' + n.hop2.slice(0, 4).map(function(h){
+        return addrShort(h.addr) + ' ' + fmtCoin(h.amount, 8) + ' BTC (tx ' + addrShort(h.txid) + ')';
+      }).join(', ') + (n.hopNote ? ' — ' + n.hopNote : ''));
+    }
+    L.push(' [근거 ③] 출력(수신): ' + (ioList(n.outputs) || '—'));
+    L.push(' [근거 ②] 수수료: ' + fmtCoin(n.fee, 8) + ' ' + n.feeSymbol + (n.feeUsd != null ? ' (' + fmtUsd(n.feeUsd) + ')' : ''));
+    L.push(' 이동 금액: ' + n.amountMain + (n.amountUsd != null ? ' — ' + fmtUsd(n.amountUsd) + (fmtKrw(n.amountUsd) ? ' (≈ ' + fmtKrw(n.amountUsd) + ')' : '') : ''));
+    if (n.txCall) L.push(' 호출: ' + n.txCall + (n.contractLabel ? ' · ' + n.contractLabel : ''));
+    L.push('');
+    L.push('2. 입증 범위 (핵심 원칙)');
+    L.push(' · 온체인 기록으로 확인되는 것: 코인이 A 주소에서 B 주소로 "이동"했다는 사실, 금액, 시각, 수수료');
+    L.push(' · 온체인으로 확인되지 않는 것: 지갑 소유권(고객 본인 여부), 최초 취득자금의 원화 출처, 거래 목적');
+    L.push(' → 온체인 근거로 소유권·취득자금을 단정하지 않습니다.');
+    L.push('');
+    L.push('3. 주장 ↔ 근거 매트릭스');
+    claims.forEach(function(c){
+      L.push(' ' + c.no + ') ' + c.tag + ' ' + c.title + ' — ' + c.ev + ' [' + c.status.t + ' / 입증 범위: ' + c.scope + ']');
+    });
+    L.push('');
+    var ok = 0, warn = 0, bad = 0;
+    checks.forEach(function(c){ if (c.tone === 'ok') ok++; else if (c.tone === 'warn') warn++; else if (c.tone === 'bad') bad++; });
+    L.push('4. AML 자동 점검 결과 (확인 ' + ok + ' · 주의 ' + warn + ' · 소명 필요 ' + bad + ')');
+    var mark = { ok: '[✓]', warn: '[!]', bad: '[✕]', info: '[i]' };
+    checks.forEach(function(c){ L.push(' ' + mark[c.tone] + ' ' + c.title + ' — ' + c.detail); });
+    L.push('');
+    L.push('5. 소명 필요 항목 (보완 요청)');
+    L.push(' ① 지갑 소유권 증빙: 송신 지갑(' + ((n.inputs && n.inputs[0]) ? addrShort(n.inputs[0].addr) : '—') + ')이 고객 본인 소유임을 확인할 수 있는 전자서명 메시지 또는 거래소 계정 내역');
+    L.push(' ② 최초 취득자금 증빙: 급여 원천징수영수증 · 예적금 해지 내역 · 증여세 신고서 · 계좌 이체 내역 등');
+    L.push(' ③ 거래 목적 및 매각·입금 대조: 거래소 매도 체결·출금 내역서와 은행 입금 내역(수수료 차감 대조)');
+    var hasExchange = (n.inputs || []).concat(n.outputs || []).some(isExchangeLabel);
+    if (hasExchange) L.push(' ④ 거래소 핫월렛 경유 확인: 해당 거래소 계정의 본인 명의·출금·입금 내역서');
+    L.push('');
+    L.push('6. 담당자 판단 권고 (판정 아님)');
+    if (n.riskFlag === true) {
+      L.push(' · 권고: 위험 표시 확인 — 제재·위험 주소 스크리닝 후 STR 상신 검토');
+      L.push(' · 사유: 데이터 소스가 위험(risk) 표시를 반환했습니다.');
+    } else {
+      L.push(' · 권고: 추가 확인(EDD) — 지갑 소유권·최초 취득자금 서류 보완 후 재검토');
+      L.push(' · 사유: 온체인상 이동은 확인되나, 지갑 소유권과 최초 취득자금 출처가 미확인입니다.');
+    }
+    L.push(' · 제외 범위: “지갑 소유권”·“최초 취득자금”은 확인 완료 범위에서 제외하고 미확인으로 기록합니다.');
+    L.push('');
+    L.push('※ 본 문서는 AI가 작성한 검토 초안입니다. 적합·부적합 판정과 최종 책임은 담당자·제2검토자에게 있습니다.');
+    L.push('※ 온체인 데이터는 조회 시점의 공개 API 응답이며, 이후 체인 재구성(reorg) 등으로 달라질 수 있습니다.');
+    return L.join('\n');
+  }
+
+  function renderMemo(n, checks, claims){
+    var text = buildLiveMemo(n, checks, claims);
+    el('liveMemoBox').textContent = text;
+    var pill = el('memoRecPill');
+    if (n.riskFlag === true) {
+      pill.className = 'pill bad';
+      pill.textContent = '권고: 위험 표시 확인 · STR 상신 검토';
+    } else {
+      pill.className = 'pill warn';
+      pill.textContent = '권고: 추가 확인(EDD) — 서류 보완 후 재검토';
+    }
+    LIVE.memoText = text;
+  }
+
+  /* ---------------- error rendering ---------------- */
+  function errorText(e){
+    var k = e && e.kind;
+    if (k === 'invalid') return { title: 'TXID 형식이 올바르지 않습니다', body: e.message };
+    if (k === 'notfound') return { title: '트랜잭션을 찾을 수 없습니다', body: e.message || '해당 체인에서 TXID를 찾지 못했습니다. 체인 선택과 TXID를 확인하세요.' };
+    if (k === 'ratelimit') return { title: 'API 요청 한도 초과', body: e.message };
+    if (k === 'timeout') return { title: '응답 시간 초과', body: '공개 API가 제한 시간 안에 응답하지 않았습니다. 잠시 후 다시 시도하세요.' };
+    return { title: '조회 실패', body: (e && e.message) ? e.message : '네트워크 오류가 발생했습니다.' };
+  }
+
+  function showLiveError(title, body){
+    var box = el('liveError');
+    box.innerHTML = '<b>' + esc(title) + '</b>' + esc(body) + '<div class="err-actions"><button class="btn sm" type="button" id="errRetry">↻ 재시도</button></div>';
+    box.classList.remove('hidden');
+    el('liveStatus').className = 'live-status err';
+    el('liveStatus').textContent = '✕ ' + title;
+    el('errRetry').addEventListener('click', function(){ runLiveQuery(); });
+  }
+
+  function renderLiveError(e){
+    var t = errorText(e);
+    el('liveResult').classList.add('hidden');   /* 직전 조회 결과가 오류와 섞여 보이지 않도록 숨김 */
+    el('liveStatus').className = 'live-status err';
+    el('liveStatus').textContent = '✕ ' + t.title;
+    var box = el('liveError');
+    var html = '<b>' + esc(t.title) + '</b>' + esc(t.body);
+    if (e && e.tried && e.tried.length) html += '<div style="margin-top:6px;font-size:11.5px;color:#FFB4B4">시도한 소스: ' + esc(e.tried.join(' / ')) + '</div>';
+    html += '<div class="err-actions"><button class="btn sm" type="button" id="errRetry">↻ 재시도</button>';
+    if (e && e.kind === 'ratelimit' && e.retryAfter) html += '<span class="hint" id="errCountdown">약 ' + e.retryAfter + '초 후 자동 재시도</span>';
+    html += '</div>';
+    box.innerHTML = html;
+    box.classList.remove('hidden');
+    el('errRetry').addEventListener('click', function(){ window.clearInterval(LIVE.retryTimer); runLiveQuery(); });
+    if (e && e.kind === 'ratelimit' && e.retryAfter) {
+      var left = e.retryAfter;
+      window.clearInterval(LIVE.retryTimer);
+      LIVE.retryTimer = window.setInterval(function(){
+        left--;
+        var cd = el('errCountdown');
+        if (left <= 0) {
+          window.clearInterval(LIVE.retryTimer);
+          if (!LIVE.busy) runLiveQuery();
+          return;
+        }
+        if (cd) cd.textContent = '약 ' + left + '초 후 자동 재시도';
+      }, 1000);
+    }
+  }
+
+  function setBusy(on){
+    var b = el('btnQuery');
+    if (!b) return;
+    b.disabled = !!on;
+    b.textContent = on ? '조회 중…' : '실시간 조회';
+  }
+
+  /* ---------------- main query ---------------- */
+  async function runLiveQuery(presetChain){
+    if (LIVE.busy) return;
+    window.clearInterval(LIVE.retryTimer);
+    window.clearTimeout(LIVE.retryTimer);
+    var raw = String(el('txidInput').value || '').trim();
+    el('liveError').classList.add('hidden');
+    if (!raw) { showLiveError('TXID를 입력하세요.', 'BTC·TRON은 64자리 16진수, ETH는 0x로 시작하는 66자리입니다.'); return; }
+
+    var chain = presetChain || LIVE.chain;
+    if (chain === 'auto') {
+      var d0 = detectChain(raw);
+      if (!d0) { showLiveError('TXID 형식이 올바르지 않습니다.', 'BTC·TRON은 64자리 16진수, ETH는 0x + 64자리 16진수여야 합니다.'); return; }
+    } else if (!chainFmtOk(raw, chain)) {
+      showLiveError('TXID 형식이 선택한 체인과 맞지 않습니다.', (chain === 'ETH') ? 'ETH TXID는 0x + 64자리 16진수입니다.' : (chain + ' TXID는 64자리 16진수입니다.'));
+      return;
+    }
+
+    LIVE.busy = true;
+    var seq = ++LIVE.seq;
+    setBusy(true);
+    el('liveStatus').className = 'live-status';
+    el('liveStatus').innerHTML = '<span class="spinner"></span> 공개 API에서 실시간 조회 중… <span style="color:var(--dim);font-family:ui-monospace,Menlo,monospace">' + esc(midShort(raw, 12, 8)) + '</span>';
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    var tried = [];
+    try {
+      await loadAux();
+      var n;
+      if (chain === 'ETH') n = await fetchETH(raw, tried);
+      else if (chain === 'BTC') n = await fetchBTC(raw, tried);
+      else if (chain === 'TRON') n = await fetchTRON(raw, tried);
+      else if (detectChain(raw) === 'ETH') n = await fetchETH(raw, tried);
+      else {
+        /* AUTO64 — TRON을 먼저 확인한다. Tronscan은 없는 해시에도 200 {}을 주므로
+           (브라우저 콘솔 오류 없이) 바로 BTC로 넘어갈 수 있다. */
+        var tronErr = null;
+        try { n = await fetchTRON(raw, tried); }
+        catch (eT) { tronErr = eT; }
+        if (!n) {
+          try { n = await fetchBTC(raw, tried); }
+          catch (eB) {
+            if (tronErr && tronErr.kind === 'ratelimit') throw tronErr;
+            if (eB.kind === 'notfound' && (!tronErr || tronErr.kind === 'notfound')) throw liveErr('notfound', 'TRON·BTC 메인넷 모두에서 트랜잭션을 찾지 못했습니다. TXID를 확인하세요.');
+            throw eB;
+          }
+        }
+      }
+      if (seq !== LIVE.seq) return;
+      LIVE.lastQueryAt = Date.now();
+      LIVE.data = n;
+      var ms = Math.max(1, Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0));
+      renderLive(n, ms);
+      el('liveStatus').className = 'live-status ok';
+      el('liveStatus').innerHTML = '✓ 조회 완료 — <b>' + esc(n.chain) + '</b> · 데이터 출처: ' + esc(n.source) +
+        (n.sourceNote ? ' <span style="color:var(--amber)">(' + esc(n.sourceNote) + ')</span>' : '') +
+        ' · 응답 ' + ms + 'ms · ' + fmtClock(new Date());
+    } catch (e) {
+      if (seq !== LIVE.seq) return;
+      if (e && typeof e === 'object') e.tried = tried;
+      renderLiveError(e);
+    } finally {
+      LIVE.busy = false;
+      if (seq === LIVE.seq) setBusy(false);
+    }
+  }
+
+  /* ---------------- copy / print ---------------- */
+  function copyText(txt){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function(){
+        toast('의견서 초안을 클립보드에 복사했습니다');
+      }).catch(function(){ fallbackCopy(txt); });
+    } else fallbackCopy(txt);
+  }
+  function fallbackCopy(txt){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(ok ? '의견서 초안을 클립보드에 복사했습니다' : '복사가 막힌 환경입니다 — 의견서 영역을 길게 눌러 복사하세요');
+    } catch (e) {
+      toast('복사가 막힌 환경입니다 — 의견서 영역을 길게 눌러 복사하세요');
+    }
+  }
+  function printMemo(){
+    if (!LIVE.data) return;
+    document.body.classList.add('print-memo');
+    var done = function(){
+      document.body.classList.remove('print-memo');
+      window.removeEventListener('afterprint', done);
+    };
+    window.addEventListener('afterprint', done);
+    window.setTimeout(function(){
+      try { window.print(); } finally { window.setTimeout(done, 900); }
+    }, 60);
+  }
+
+  /* ---------------- mode switch ---------------- */
+  function setMode(m){
+    var live = (m !== 'case');
+    el('modeLive').classList.toggle('hidden', !live);
+    el('modeCase').classList.toggle('hidden', live);
+    document.querySelectorAll('.mode-tab').forEach(function(b){
+      var on = (b.getAttribute('data-mode') === m);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    window.scrollTo(0, 0);
+    if (live) window.setTimeout(drawFlowLinks, 80);
+  }
+
+  /* ---------------- init ---------------- */
+  function initLive(){
+    document.querySelectorAll('.mode-tab').forEach(function(b){
+      b.addEventListener('click', function(){ setMode(b.getAttribute('data-mode')); });
+    });
+    document.querySelectorAll('#chainPills .cpill').forEach(function(b){
+      b.addEventListener('click', function(){
+        document.querySelectorAll('#chainPills .cpill').forEach(function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+        LIVE.chain = b.getAttribute('data-chain');
+      });
+    });
+    document.querySelectorAll('#sampleRow .sample').forEach(function(b){
+      b.addEventListener('click', function(){
+        var k = b.getAttribute('data-sample');
+        el('txidInput').value = SAMPLES[k].txid;
+        LIVE.chain = k;
+        document.querySelectorAll('#chainPills .cpill').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-chain') === k); });
+        runLiveQuery(k);
+      });
+    });
+    el('btnQuery').addEventListener('click', function(){ runLiveQuery(); });
+    el('txidInput').addEventListener('keydown', function(ev){
+      if (ev.key === 'Enter') { ev.preventDefault(); runLiveQuery(); }
+    });
+    el('btnCopyMemo').addEventListener('click', function(){ copyText(el('liveMemoBox').textContent); });
+    el('btnPrintMemo').addEventListener('click', printMemo);
+    el('btnSaveMemo').addEventListener('click', function(){
+      if (!LIVE.data) return;
+      saveText('TrustNexus_v2_검토의견서_초안_' + LIVE.data.chain + '_' + String(LIVE.data.txid).replace(/^0x/i, '').slice(0, 8) + '.txt', el('liveMemoBox').textContent);
+    });
+    window.addEventListener('resize', function(){
+      window.clearTimeout(initLive._rz);
+      initLive._rz = window.setTimeout(drawFlowLinks, 120);
+    });
+
+    loadAux();
+  }
+
+  initLive();
+
+  /* 테스트/검증용 훅 (읽기 전용) */
+  window.TrustNexusLive = {
+    S: LIVE, SAMPLES: SAMPLES, setMode: setMode,
+    query: function(txid, chain){ el('txidInput').value = txid; if (chain) LIVE.chain = chain; return runLiveQuery(chain || LIVE.chain); }
+  };
+})();
+
 </script>
 </body>
 </html>
