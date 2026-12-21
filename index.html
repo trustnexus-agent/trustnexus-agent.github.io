@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="TrustNexus v2 — 실제 TXID 실시간 온체인 추적(BTC·ETH·TRON) + B2B AML 검토 의견서 초안 생성 에이전트. HY-GRAD Agentic AI Challenge Track 2.">
+<meta name="description" content="TrustNexus v2 — 실제 TXID 실시간 온체인 추적(BTC·ETH·TRON) + ECDSA 지갑 소유 서명 검증 + SHA-256 감사 증적 + B2B AML 검토 의견서 초안 생성 에이전트. HY-GRAD Agentic AI Challenge Track 2.">
 <meta name="color-scheme" content="dark">
 <!-- Open Graph / KakaoTalk · SNS 공유용 -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="TrustNexus" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:title" content="TrustNexus v2 — 가상자산 자금출처 검증 AI 에이전트" />
-<meta property="og:description" content="실시간 BTC·ETH·TRON TXID 온체인 추적 및 근거 연결형 AML 검토 의견서 초안 생성" />
+<meta property="og:description" content="실시간 BTC·ETH·TRON TXID 온체인 추적 · ECDSA 지갑 소유 서명 검증 · SHA-256 감사 증적 · 근거 연결형 AML 검토 의견서 초안" />
 <meta property="og:url" content="https://trustnexus-agent.github.io/" />
 <meta property="og:image" content="https://trustnexus-agent.github.io/og-image.png" />
 <meta property="og:image:width" content="1200" />
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="TrustNexus v2 — 가상자산 자금출처 검증 에이전트" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="TrustNexus v2 — 가상자산 자금출처 검증 AI 에이전트" />
-<meta name="twitter:description" content="실시간 BTC·ETH·TRON TXID 온체인 추적 및 근거 연결형 AML 검토 의견서 초안 생성" />
+<meta name="twitter:description" content="실시간 BTC·ETH·TRON TXID 온체인 추적 · ECDSA 지갑 소유 서명 검증 · SHA-256 감사 증적 · 근거 연결형 AML 검토 의견서 초안" />
 <meta name="twitter:image" content="https://trustnexus-agent.github.io/og-image.png" />
 <title>TrustNexus v2 · 실시간 TXID 온체인 추적 · AML 검토 에이전트</title>
 <style>
@@ -347,6 +347,57 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
 .skel{height:66px;border-radius:12px;background:linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.09) 37%, rgba(255,255,255,.04) 63%);background-size:400% 100%;animation:sk 1.2s ease infinite}
 @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
 
+/* =====================================================================
+   MODE 1 — ECDSA WALLET OWNERSHIP PROOF (Ch.15·19) + SHA-256 AUDIT DIGEST (Ch.8)
+   ===================================================================== */
+.crypto-badge{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.6;color:#CBDCF5;background:linear-gradient(135deg,rgba(167,139,250,.15),rgba(91,155,255,.10));border:1px solid rgba(167,139,250,.38);border-radius:11px;padding:10px 12px;margin-bottom:12px;word-break:keep-all}
+.crypto-badge .cb-ico{flex:none;font-size:15px;line-height:1.35}
+.crypto-badge b{color:#fff}
+.crypto-badge code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:5px;padding:0 4px;color:#E6DDFF}
+.challenge{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin-top:2px}
+.challenge .ch-text{flex:1 1 320px;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;font-weight:700;color:#EAF3FF;background:rgba(4,10,22,.72);border:1px dashed rgba(167,139,250,.65);border-radius:10px;padding:10px 12px;word-break:break-all;line-height:1.5;user-select:all;-webkit-user-select:all}
+.own-grid{display:grid;gap:10px;grid-template-columns:1fr;margin-top:12px}
+@media(min-width:820px){.own-grid{grid-template-columns:1.02fr .98fr}}
+.own-box{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:12px 13px;min-width:0}
+.own-box h4{margin:0 0 8px;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.own-box input[type="text"]{width:100%;padding:10px 11px;border-radius:10px;border:1px solid var(--line2);background:#0A1529;color:var(--ink);font-size:12px;letter-spacing:.01em}
+.own-box input[type="text"]:focus{outline:2px solid var(--cyan-line);outline-offset:1px}
+.own-actions{display:flex;flex-direction:column;gap:8px}
+.own-actions .btn{width:100%;justify-content:flex-start;text-align:left;font-size:12.5px;padding:10px 12px;line-height:1.35}
+.own-actions .btn .sub{font-weight:600;opacity:.82;font-size:11.5px}
+.btn.violet{background:linear-gradient(135deg,#A78BFA 0%,#5B9BFF 100%);color:#081120;border:none;box-shadow:0 6px 18px rgba(139,120,250,.25)}
+.btn.violet-outline{border-color:rgba(167,139,250,.55);background:rgba(167,139,250,.12);color:#E9E2FF}
+.manual-sign{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+.manual-sign summary{cursor:pointer;font-size:12.5px;font-weight:800;color:#C9DCF3;padding:2px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.manual-sign summary::-webkit-details-marker{display:none}
+.manual-sign summary:after{content:"＋";color:var(--dim);font-weight:700}
+.manual-sign[open] summary:after{content:"－"}
+.manual-sign .field{margin:9px 0 0}
+.manual-sign .field label{font-size:11.5px}
+.manual-sign textarea{width:100%;min-height:60px;padding:9px 11px;border-radius:10px;border:1px solid var(--line2);background:#0A1529;color:var(--ink);font:inherit;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.5;resize:vertical;word-break:break-all}
+.manual-sign textarea:focus{outline:2px solid var(--cyan-line);outline-offset:1px}
+.ecdsa-result{margin-top:12px;border-radius:12px;border:1px solid var(--line);background:rgba(4,10,22,.55);padding:12px 13px}
+.ecdsa-result.ok{border-color:var(--cyan-line);background:linear-gradient(135deg,rgba(53,224,196,.10),rgba(4,10,22,.55))}
+.ecdsa-result.bad{border-color:rgba(255,122,122,.55);background:linear-gradient(135deg,rgba(255,122,122,.11),rgba(4,10,22,.55))}
+.ecdsa-result.warn{border-color:rgba(251,191,36,.45);background:linear-gradient(135deg,rgba(251,191,36,.09),rgba(4,10,22,.55))}
+.ec-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.ec-title{font-size:13.5px;font-weight:800;line-height:1.4}
+.ec-kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px;line-height:1.55}
+.ec-kv .k{color:var(--dim);font-weight:800;white-space:nowrap}
+.ec-kv .v{color:var(--ink);word-break:break-all;min-width:0}
+.ec-kv .v.mono{font-size:11.5px}
+.ec-note{font-size:11.6px;color:var(--muted);margin-top:8px;line-height:1.6;word-break:keep-all}
+.ec-note b{color:var(--ink)}
+.ec-note code,.audit code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.audit{margin-top:12px;border-radius:12px;border:1px solid rgba(91,155,255,.34);background:linear-gradient(135deg,rgba(91,155,255,.10),rgba(4,10,22,.55));padding:12px 13px}
+.audit-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:7px}
+.audit-t{font-size:13px;font-weight:800;color:#DCEBFF}
+.audit-digest{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:800;letter-spacing:.02em;color:#BFE3FF;word-break:break-all;line-height:1.6;background:rgba(4,10,22,.7);border:1px solid var(--line);border-radius:9px;padding:9px 11px;user-select:all;-webkit-user-select:all}
+.audit-leaves{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+@media(min-width:760px){.audit-leaves{grid-template-columns:1fr 1fr}}
+.audit-leaf{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.6px;color:var(--muted);word-break:break-all;line-height:1.45;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.audit-leaf b{display:block;font-family:inherit;color:var(--dim);font-size:10px;letter-spacing:.04em;margin-bottom:2px}
+
 /* ===== responsive ===== */
 @media(max-width:880px){
   .flow-wrap{grid-template-columns:1fr;gap:10px}
@@ -380,6 +431,9 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
   .kpi .v{font-size:16px}
   .kpi .v.mono{font-size:13.5px}
   .lg-note{margin-left:0}
+  #ecdsaCard .card-title{flex-wrap:wrap}
+  #ecdsaCard .card-title .ttl-sub{font-size:10.5px;letter-spacing:.02em}
+  .ec-top{flex-direction:column;align-items:flex-start}
 }
 
 /* ===== print ===== */
@@ -392,6 +446,7 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
   .hero p,.hero-meta,.hero h1,.hero-live p,.hero-live h1,.hero-eyebrow{color:#0b1220 !important}
   .card,.kpi,.kv,.fnode,.step,.claim{box-shadow:none !important;background:#fff !important;color:#0b1220 !important;border:1px solid #bbb !important;break-inside:avoid;page-break-inside:avoid}
   .card-title,.kv .v,.kv .k,.kv .d,.claim-e,.claim-t,.faddr,.ftxid,.famt,.fmeta,.cl-item span.sm,.step-desc,.step-live,td,th{color:#0b1220 !important}
+  .crypto-badge,.own-box,.ecdsa-result,.audit,.audit-digest,.audit-leaf,.ch-text,.ec-kv .v{background:#fff !important;color:#0b1220 !important;border:1px solid #bbb !important}
   .step{opacity:1 !important}
   .hidden{display:none !important}
   body.print-memo .topbar, body.print-memo .topnote, body.print-memo #modeCase, body.print-memo #modeLive > .wrap > *:not(#liveResult){display:none !important}
@@ -426,6 +481,7 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
 <div class="topnote">
   <div class="topnote-in">
     <b>v2 안내</b> — Mode 1(실시간 TXID 추적기)은 공개 온체인 API(mempool.space · Ethplorer · Blockscout · Blockchair · Tronscan)를 브라우저에서 <b>직접 호출</b>합니다(API Key · 서버 없음).
+    조회 결과에는 <b>ECDSA 지갑 소유 서명 검증</b>(secp256k1 · Boneh &amp; Shoup Ch.15·19)과 <b>SHA-256 감사 증적</b>(Ch.8) 패널이 붙으며, 개인키는 어느 경우에도 요구하지 않습니다. 지갑 연결은 <b>Trust Wallet · MetaMask</b> 확장을 모두 지원하며, 확장이 없으면 Trust Wallet 앱으로 서명한 값을 직접 입력해 검증할 수 있습니다.
     Mode 2(AML 사례 시뮬레이터)는 외부 요청 없이 동작합니다. 입력값은 브라우저 안에서만 처리되고 <b>저장·전송되지 않습니다.</b>
   </div>
 </div>
@@ -445,6 +501,8 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
         <span class="hchip">ETH · Ethplorer → Blockscout → Blockchair</span>
         <span class="hchip">TRON · Tronscan</span>
         <span class="hchip cyan">CORS 응답 검증 완료</span>
+        <span class="hchip cyan">🔏 ECDSA 지갑 소유 서명 검증 · secp256k1</span>
+        <span class="hchip"># SHA-256 감사 증적 · 머클 루트</span>
       </div>
     </section>
 
@@ -503,6 +561,75 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
         </div>
       </section>
 
+      <!-- ===== ECDSA 지갑 소유 서명 검증 (Ch.15·19) + SHA-256 감사 증적 (Ch.8) ===== -->
+      <section class="card" id="ecdsaCard">
+        <div class="card-head">
+          <h2 class="card-title">🔏 지갑 소유 증명 <span class="ttl-sub">ECDSA SIGNATURE VERIFICATION</span></h2>
+          <span class="pill mute" id="ecdsaPill">미확인</span>
+          <p class="card-sub">온체인 tx는 <b>‘이동’만</b> 말합니다. 송신 지갑이 고객 소유인지는 지갑이 <b>일회용 챌린지 문구에 서명</b>한 것을 <b>공개키(지갑 주소)</b>로 검증해 판별합니다.</p>
+        </div>
+
+        <div class="crypto-badge">
+          <span class="cb-ico">📘</span>
+          <div><b>Boneh &amp; Shoup 『응용 암호학』 v0.6 · Ch.15·19</b> — 타원곡선 <code>secp256k1</code> 위의 <b>ECDSA 서명 검증</b>. 서명(r, s)과 원문으로 <b>서명자 공개키 = 지갑 주소</b>를 복원해 검증 대상 지갑과 일치하는지 확인합니다. <b>개인키는 절대 요구하지 않습니다.</b> (EIP-191 <code>personal_sign</code> 형식)</div>
+        </div>
+
+        <div class="kv">
+          <div class="k">① 케이스별 일회용 챌린지 (Nonce) — 조회할 때마다 새로 생성</div>
+          <div class="challenge">
+            <div class="ch-text mono" id="ecdsaChallenge" tabindex="0">—</div>
+            <button class="btn sm" id="btnCopyChallenge" type="button">📋 복사</button>
+          </div>
+          <div class="d">이 문구에 서명하면 다른 케이스에 같은 서명을 되붙이는 <b>재사용·재전송 공격</b>을 막을 수 있습니다. 서명은 이 케이스 화면에서만 유효합니다.</div>
+        </div>
+
+        <div class="own-grid">
+          <div class="own-box">
+            <h4>검증 대상 지갑 (서명자여야 하는 주소)</h4>
+            <input id="ecdsaTarget" class="mono" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="검증 대상 지갑 주소">
+            <div id="ecdsaTargetNote" style="font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5"></div>
+          </div>
+          <div class="own-box">
+            <h4>서명 검증 실행</h4>
+            <div class="own-actions">
+              <button class="btn violet sm" id="btnDemoValid" type="button">① 시연용 정상 서명 테스트 <span class="sub">— 검증 통과</span></button>
+              <button class="btn violet-outline sm" id="btnDemoForged" type="button">② 타인 지갑·위조 서명 테스트 <span class="sub">— 불일치 탐지·보류</span></button>
+              <button class="btn sm" id="btnMetaMask" type="button">🔐 ③ 지갑 연결 (Trust Wallet · MetaMask)</button>
+            </div>
+            <details class="manual-sign" id="manualSign">
+              <summary>또는 서명값 직접 입력으로 검증</summary>
+              <div class="field">
+                <label for="sigInput">서명값 (0x + r 32바이트 + s 32바이트 + v 1바이트 = 132자리)</label>
+                <textarea id="sigInput" class="mono" spellcheck="false" autocomplete="off" placeholder="0x…"></textarea>
+              </div>
+              <div class="field">
+                <label for="msgInput">서명한 원문 (기본 = 위 챌린지)</label>
+                <textarea id="msgInput" class="mono" spellcheck="false" autocomplete="off"></textarea>
+              </div>
+              <div class="btn-row" style="margin-top:8px">
+                <button class="btn primary sm" id="btnVerifySig" type="button">서명값 검증</button>
+                <button class="btn ghost sm" id="btnResetChallenge" type="button">챌린지로 되돌리기</button>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="ecdsa-result" id="ecdsaResult" aria-live="polite"></div>
+
+        <div class="audit" id="auditBox">
+          <div class="audit-head">
+            <div class="audit-t">🧾 SHA-256 감사 증적 무결성 <span class="ttl-sub" style="font-size:11px;font-weight:700;color:var(--dim)">AUDIT DIGEST · Ch.8</span></div>
+            <span class="pill info" id="auditPill">계산 중…</span>
+          </div>
+          <div class="audit-digest mono" id="auditDigest" aria-label="SHA-256 감사 증적 해시">—</div>
+          <div class="audit-leaves">
+            <div class="audit-leaf" id="auditLeaf1"><b>LEAF 1 · 온체인 TXID 요약</b>—</div>
+            <div class="audit-leaf" id="auditLeaf2"><b>LEAF 2 · ECDSA 소유 증명 결과</b>—</div>
+          </div>
+          <div class="ec-note">브라우저 내장 <code>crypto.subtle.digest('SHA-256')</code>로 온체인 요약(체인·TXID·블록·시각·입출력)과 ECDSA 검증 결과를 각각 해시(leaf)로 만들고, 둘을 합친 <b>머클 루트</b>를 감사 증적으로 표시합니다. 조회 결과나 서명 검증 상태가 한 글자라도 바뀌면 해시가 달라져 <b>화면 캡처·기록 위조를 탐지</b>할 수 있습니다.</div>
+        </div>
+      </section>
+
       <section class="card" id="vcheckCard">
         <div class="card-head">
           <h2 class="card-title">🛡 AML 자동 체크리스트 &amp; 갭 플래그</h2>
@@ -545,6 +672,8 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
           <li><b>ETH</b> — <code>api.ethplorer.io/getTxInfo</code> → <code>eth.blockscout.com/api/v2/transactions/{txid}</code> → <code>api.blockchair.com</code> 순으로 자동 대체합니다. (curl 검증 시 Blockscout이 200/500을 오가는 불안정 상태여서 안정적인 Ethplorer를 1순위로 두었고, Blockscout 주소 라벨 API는 Blockscout 조회가 성공한 세션에서만 사용합니다.) 어느 소스를 썼는지 화면에 그대로 표시합니다.</li>
           <li><b>TRON</b> — <code>apilist.tronscanapi.com/api/transaction-info?hash={txid}</code>. Tronscan은 초당 3회 한도가 있어 초과 시 안내 후 자동 재시도합니다.</li>
           <li><b>오류 시</b> — 조회 실패·네트워크 차단 시 가짜 데이터를 보여 주지 않고 오류 메시지와 재시도 버튼을 띄웁니다.</li>
+          <li><b>ECDSA 지갑 소유 증명 (Ch.15·19)</b> — 체인과 무관하게, <b>검증 대상 지갑 주소</b>(EVM 0x… 또는 TRON T…)가 일회용 챌린지 문구에 서명했다는 사실을 secp256k1 ECDSA 서명에서 공개키(주소)를 복원해 확인합니다. 개인키는 요구·저장하지 않으며, 서명값과 원문·공개 주소만으로 계산합니다. ①·② 시연 버튼은 자금이 없는 <b>공개 테스트 벡터 키</b>로 그 자리에서 서명해 검증 흐름을 보여 줍니다. ③ 지갑 연결 버튼은 <b>Trust Wallet</b>(<code>window.trustwallet</code>·<code>isTrust</code>)과 <b>MetaMask</b> 확장을 자동 감지해 연결된 지갑 이름(<b>Trust Wallet</b> / <b>MetaMask</b> / Web3 지갑)을 검증 방법 라벨과 토스트에 표시합니다. 확장이 감지되지 않으면 ‘서명값 직접 입력’에서 Trust Wallet 앱으로 서명한 값을 붙여넣어 검증할 수 있습니다.</li>
+          <li><b>SHA-256 감사 증적 (Ch.8)</b> — 온체인 TXID 요약(leaf 1)과 ECDSA 검증 결과(leaf 2)를 <code>crypto.subtle.digest('SHA-256')</code>로 해시하고 둘을 묶은 머클 루트를 표시합니다. 조회·검증 상태가 바뀌면 해시도 바뀌므로 화면 캡처·기록 위조를 탐지할 수 있습니다.</li>
           <li><b>한계</b> — 온체인 기록은 <b>‘이동’만</b> 입증합니다. 지갑 소유권·최초 취득자금(원화) 출처는 별도 서류로 확인해야 하며, 이 화면은 그 갭을 기록할 뿐 판정하지 않습니다. 라벨은 공개 라벨·내장 라벨이며 소유권 증빙이 아닙니다.</li>
         </ul>
       </div>
@@ -1493,7 +1622,7 @@ lockFrom(2);
   'use strict';
 
   var KRW_RATE = null;
-  var LIVE = { chain: 'auto', busy: false, data: null, seq: 0, lastQueryAt: null, retryTimer: null };
+  var LIVE = { chain: 'auto', busy: false, data: null, seq: 0, lastQueryAt: null, retryTimer: null, own: null, chal: null, digest: null, digestSeq: 0 };
 
   /* 메인넷 샘플 TXID (실 조회) — 검증 시점 2026-12-19 */
   var SAMPLES = {
@@ -1577,6 +1706,390 @@ lockFrom(2);
     s = String(s == null ? '' : s);
     if (s.length <= a + b + 1) return s;
     return s.slice(0, a) + '…' + s.slice(-b);
+  }
+
+  /* =====================================================================
+     CRYPTO — secp256k1 ECDSA 지갑 소유 증명 (Boneh & Shoup Ch.15·19)
+              + SHA-256 감사 증적 (Ch.8)
+     · 개인키를 요청·저장하지 않는다. 공개키(주소)·서명·원문만으로 검증한다.
+     · 시연용 테스트 키 2개는 자금이 없는 공개 테스트 벡터(데모 전용).
+     ===================================================================== */
+  var CRYPTO_OK = (typeof BigInt !== 'undefined');
+  var SECP = {
+    P:  BigInt('0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F'),
+    N:  BigInt('0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141'),
+    Gx: BigInt('0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798'),
+    Gy: BigInt('0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8')
+  };
+  var DEMO_A = { priv: '0000000000000000000000000000000000000000000000000000000000000001', label: '시연용 데모 지갑 A (공개 테스트 키)' };
+  var DEMO_B = { priv: '0000000000000000000000000000000000000000000000000000000000000002', label: '타인 지갑 B (위조 테스트용 공개 키)' };
+  var MASK64 = (BigInt(1) << BigInt(64)) - BigInt(1);
+  var KECCAK_RC = [
+    '0x0000000000000001','0x0000000000008082','0x800000000000808a','0x8000000080008000',
+    '0x000000000000808b','0x0000000080000001','0x8000000080008081','0x8000000000008009',
+    '0x000000000000008a','0x0000000000000088','0x0000000080008009','0x000000008000000a',
+    '0x000000008000808b','0x800000000000008b','0x8000000000008089','0x8000000000008003',
+    '0x8000000000008002','0x8000000000000080','0x000000000000800a','0x800000008000000a',
+    '0x8000000080008081','0x8000000000008080','0x0000000080000001','0x8000000080008008'
+  ].map(function(h){ return BigInt(h); });
+  var KECCAK_RHO = [
+    [0, 36, 3, 41, 18],
+    [1, 44, 10, 45, 2],
+    [62, 6, 43, 15, 61],
+    [28, 55, 25, 21, 56],
+    [27, 20, 39, 8, 14]
+  ];
+
+  function bytesToHex(b){ var s = ''; for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16); return s; }
+  function hexToBytes(h){
+    h = String(h || '').replace(/^0x/i, '');
+    if (h.length % 2) throw new Error('hex 길이 오류');
+    var a = new Uint8Array(h.length / 2);
+    for (var i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16);
+    return a;
+  }
+  function utf8(s){ return new TextEncoder().encode(String(s)); }
+  function rotl64(v, s){ s = s % 64; if (!s) return v & MASK64; var b = BigInt(s); return ((v << b) | (v >> (BigInt(64) - b))) & MASK64; }
+  function keccakF(st){
+    for (var round = 0; round < 24; round++){
+      var C = [], D = [], B = new Array(25), x, y;
+      for (x = 0; x < 5; x++) C[x] = st[x] ^ st[x + 5] ^ st[x + 10] ^ st[x + 15] ^ st[x + 20];
+      for (x = 0; x < 5; x++) D[x] = C[(x + 4) % 5] ^ rotl64(C[(x + 1) % 5], 1);
+      for (x = 0; x < 5; x++) for (y = 0; y < 5; y++) st[x + 5 * y] = (st[x + 5 * y] ^ D[x]) & MASK64;
+      for (x = 0; x < 5; x++) for (y = 0; y < 5; y++) B[y + 5 * ((2 * x + 3 * y) % 5)] = rotl64(st[x + 5 * y], KECCAK_RHO[x][y]);
+      for (x = 0; x < 5; x++) for (y = 0; y < 5; y++) st[x + 5 * y] = (B[x + 5 * y] ^ ((~B[(x + 1) % 5 + 5 * y] & MASK64) & B[(x + 2) % 5 + 5 * y])) & MASK64;
+      st[0] = (st[0] ^ KECCAK_RC[round]) & MASK64;
+    }
+  }
+  function keccak256(bytes){
+    var rate = 136, st = new Array(25), i;
+    for (i = 0; i < 25; i++) st[i] = BigInt(0);
+    var padded = (Math.floor(bytes.length / rate) + 1) * rate;
+    var buf = new Uint8Array(padded);
+    buf.set(bytes, 0);
+    buf[bytes.length] ^= 0x01;            /* Keccak 패딩 (도메인 0x01) */
+    buf[padded - 1] ^= 0x80;
+    for (var off = 0; off < padded; off += rate){
+      for (var k = 0; k < rate / 8; k++){
+        var lane = BigInt(0);
+        for (var b = 0; b < 8; b++) lane |= BigInt(buf[off + k * 8 + b]) << BigInt(8 * b);
+        st[k] = (st[k] ^ lane) & MASK64;
+      }
+      keccakF(st);
+    }
+    var out = new Uint8Array(32);
+    for (var j = 0; j < 4; j++){
+      var v = st[j];
+      for (var b2 = 0; b2 < 8; b2++) out[j * 8 + b2] = Number((v >> BigInt(8 * b2)) & BigInt(0xff));
+    }
+    return out;
+  }
+  function personalHash(msg){
+    /* EIP-191 personal_sign: keccak256("\x19Ethereum Signed Message:\n" + len + message) */
+    var m = utf8(msg);
+    var pre = utf8('\x19Ethereum Signed Message:\n' + m.length);
+    var all = new Uint8Array(pre.length + m.length);
+    all.set(pre, 0); all.set(m, pre.length);
+    return keccak256(all);
+  }
+  function mod(a, m){ var r = a % m; return r < BigInt(0) ? r + m : r; }
+  function powmod(base, exp, m){
+    var r = BigInt(1); base = mod(base, m);
+    while (exp > BigInt(0)){ if (exp & BigInt(1)) r = (r * base) % m; base = (base * base) % m; exp >>= BigInt(1); }
+    return r;
+  }
+  function invmod(a, m){ return powmod(mod(a, m), m - BigInt(2), m); }
+  function pointAdd(p1, p2){
+    if (!p1) return p2;
+    if (!p2) return p1;
+    var P = SECP.P, lam;
+    if (p1[0] === p2[0]){
+      if (mod(p1[1] + p2[1], P) === BigInt(0)) return null;
+      lam = mod((BigInt(3) * p1[0] * p1[0]) * invmod(BigInt(2) * p1[1], P), P);
+    } else {
+      lam = mod((p2[1] - p1[1]) * invmod(p2[0] - p1[0], P), P);
+    }
+    var x3 = mod(lam * lam - p1[0] - p2[0], P);
+    var y3 = mod(lam * (p1[0] - x3) - p1[1], P);
+    return [x3, y3];
+  }
+  function pointNeg(p){ return p ? [p[0], mod(-p[1], SECP.P)] : null; }
+  function pointMul(k, p){
+    var r = null, add = p;
+    k = mod(k, SECP.N);
+    while (k > BigInt(0)){
+      if (k & BigInt(1)) r = pointAdd(r, add);
+      add = pointAdd(add, add);
+      k >>= BigInt(1);
+    }
+    return r;
+  }
+  function pointToAddress(p){
+    var xb = hexToBytes(p[0].toString(16).padStart(64, '0'));
+    var yb = hexToBytes(p[1].toString(16).padStart(64, '0'));
+    var all = new Uint8Array(64); all.set(xb, 0); all.set(yb, 32);
+    var h = keccak256(all);
+    return '0x' + bytesToHex(h.slice(12));
+  }
+  function privToPoint(privHex){ return pointMul(BigInt('0x' + privHex), [SECP.Gx, SECP.Gy]); }
+
+  /* 시연 전용 서명 — 공개 테스트 키로만 사용. 사용자 개인키는 받지 않는다. */
+  function personalSignDemo(privHex, msg){
+    var d = BigInt('0x' + privHex);
+    var z = BigInt('0x' + bytesToHex(personalHash(msg)));
+    var seed = BigInt('0x' + bytesToHex(keccak256(utf8('TN-DEMO-K|' + privHex + '|' + z.toString(16)))));
+    var k = (seed % (SECP.N - BigInt(1))) + BigInt(1);
+    var R = pointMul(k, [SECP.Gx, SECP.Gy]);
+    var r = mod(R[0], SECP.N);
+    if (r === BigInt(0)) throw new Error('서명 생성 실패 (r=0)');
+    var s = mod(invmod(k, SECP.N) * ((z + r * d) % SECP.N), SECP.N);
+    if (s === BigInt(0)) throw new Error('서명 생성 실패 (s=0)');
+    var recid = Number(R[1] & BigInt(1)) + (R[0] >= SECP.N ? 2 : 0);
+    if (s > SECP.N / BigInt(2)){ s = SECP.N - s; recid ^= 1; }  /* low-s 정규화(EIP-2) */
+    var v = 27 + recid;
+    return '0x' + r.toString(16).padStart(64, '0') + s.toString(16).padStart(64, '0') + v.toString(16).padStart(2, '0');
+  }
+
+  /* ECDSA 서명에서 공개키(서명자 주소) 복원 + 검증식 확인 */
+  function recoverPersonal(msg, sigHex){
+    var h = String(sigHex || '').trim().replace(/^0x/i, '').toLowerCase();
+    if (!/^[0-9a-f]{130}$/.test(h)) throw new Error('서명값은 0x + 130자리 16진수(r 64 + s 64 + v 2)여야 합니다 (현재 ' + h.length + '자리).');
+    var r = BigInt('0x' + h.slice(0, 64)), s = BigInt('0x' + h.slice(64, 128)), v = parseInt(h.slice(128, 130), 16);
+    var recid = (v >= 27 && v <= 30) ? v - 27 : ((v >= 0 && v <= 3) ? v : -1);
+    if (recid < 0) throw new Error('서명의 v 값이 올바르지 않습니다 (27/28 또는 0/1이어야 합니다).');
+    if (r <= BigInt(0) || r >= SECP.N) throw new Error('서명 r 값이 타원곡선 위수(n) 범위를 벗어납니다.');
+    if (s <= BigInt(0) || s >= SECP.N) throw new Error('서명 s 값이 타원곡선 위수(n) 범위를 벗어납니다.');
+    var P = SECP.P;
+    var x = r + (recid >= 2 ? SECP.N : BigInt(0));
+    if (x >= P) throw new Error('복원 불가: r에서 계산한 x가 곡선 소수(p) 이상입니다.');
+    var y2 = mod(x * x * x + BigInt(7), P);
+    var y = powmod(y2, (P + BigInt(1)) / BigInt(4), P);
+    if (mod(y * y, P) !== y2) throw new Error('복원 불가: r이 타원곡선 위의 점이 아닙니다 (위조 서명).');
+    if (Number(y & BigInt(1)) !== (recid & 1)) y = P - y;
+    var R = [x, y], G = [SECP.Gx, SECP.Gy];
+    var z = BigInt('0x' + bytesToHex(personalHash(msg))) % SECP.N;
+    var rInv = invmod(r, SECP.N);
+    var Q = pointMul(rInv, pointAdd(pointMul(s, R), pointNeg(pointMul(z, G))));   /* Q = r^-1 (sR − zG) */
+    if (!Q) throw new Error('복원 불가: 공개키가 무한원점입니다 (위조 서명).');
+    var w = invmod(s, SECP.N);
+    var u1 = mod(z * w, SECP.N), u2 = mod(r * w, SECP.N);
+    var chk = pointAdd(pointMul(u1, G), pointMul(u2, Q));
+    if (!chk || mod(chk[0], SECP.N) !== r) throw new Error('ECDSA 검증식 불일치 — 위조·변조된 서명입니다.');
+    return { address: pointToAddress(Q), r: r, s: s, v: v, recid: recid };
+  }
+
+  var B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  function base58Decode(str){
+    var n = BigInt(0);
+    for (var i = 0; i < str.length; i++){
+      var idx = B58.indexOf(str.charAt(i));
+      if (idx < 0) throw new Error('Base58 문자 오류');
+      n = n * BigInt(58) + BigInt(idx);
+    }
+    var hex = n.toString(16); if (hex.length % 2) hex = '0' + hex;
+    var bytes = (n === BigInt(0)) ? new Uint8Array(0) : hexToBytes(hex);
+    var pad = 0; while (pad < str.length && str.charAt(pad) === '1') pad++;
+    var out = new Uint8Array(pad + bytes.length); out.set(bytes, pad);
+    return out;
+  }
+  /* EVM 0x 주소·TRON T 주소 → 20바이트 hex(소문자). 그 외 형식은 null */
+  function addressTo20(addr){
+    var a = String(addr || '').trim();
+    if (/^0x[0-9a-fA-F]{40}$/.test(a)) return a.slice(2).toLowerCase();
+    if (/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a)){
+      try {
+        var b = base58Decode(a);
+        if (b.length === 25 && b[0] === 0x41) return bytesToHex(b.slice(1, 21));
+      } catch (e) {}
+    }
+    return null;
+  }
+  try {
+    DEMO_A.address = pointToAddress(privToPoint(DEMO_A.priv));
+    DEMO_B.address = pointToAddress(privToPoint(DEMO_B.priv));
+  } catch (e) { DEMO_A.address = ''; DEMO_B.address = ''; }
+
+  /* ---------------- ownership proof state / rendering ---------------- */
+  function ownNone(){ return { state: 'none', method: '', expected: '', recovered: '', sig: '', msg: '', v: null, at: 0, matchesSender: null, note: '' }; }
+  function randHex(nBytes){
+    var a = new Uint8Array(nBytes);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (var i = 0; i < nBytes; i++) a[i] = Math.floor(Math.random() * 256);
+    return bytesToHex(a);
+  }
+  function caseIdOf(n){
+    return 'TN-AML-LIVE-' + fmtDateCompact(new Date(LIVE.lastQueryAt || Date.now())) + '-' + String(n.txid).replace(/^0x/i, '').slice(0, 6).toUpperCase();
+  }
+  function senderAddr(){ var n = LIVE.data; return (n && n.inputs && n.inputs[0]) ? String(n.inputs[0].addr || '') : ''; }
+  function senderShort(){ var a = senderAddr(); return a ? addrShort(a) : '—'; }
+  function isComparableAddr(a){ return /^0x[0-9a-fA-F]{40}$/.test(a) || /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a); }
+
+  function startOwnershipCase(n){
+    var cid = caseIdOf(n), nonce = '0x' + randHex(16);
+    LIVE.chal = { caseId: cid, nonce: nonce, text: 'TrustNexus-AML-Verify | Case #' + cid + ' | Nonce: ' + nonce };
+    LIVE.own = ownNone();
+    LIVE.digest = null;
+    var sender = senderAddr(), defaultTarget, note;
+    if (isComparableAddr(sender)){
+      defaultTarget = sender;
+      note = '조회한 TX의 송신 지갑(입력 ①) ' + addrShort(sender) + '입니다. 이 주소로 서명이 검증되면 [근거 ④-a] 지갑 소유권이 확인됩니다.';
+    } else {
+      defaultTarget = DEMO_A.address;
+      note = '조회 TX의 송신 지갑(' + (sender ? addrShort(sender) : '—') + ')은 ' + (n.chain === 'BTC' ? 'BTC' : n.chain) + ' 주소 형식이라 EVM·TRON 20바이트 주소로 바로 대조할 수 없습니다. 시연 버튼은 자금 없는 secp256k1 데모 지갑으로 진행하며, 주소를 직접 바꿔 입력할 수도 있습니다.';
+    }
+    el('ecdsaTarget').value = defaultTarget;
+    el('ecdsaTargetNote').textContent = note;
+    el('msgInput').value = LIVE.chal.text;
+    el('sigInput').value = '';
+    el('manualSign').open = false;
+    el('ecdsaChallenge').textContent = LIVE.chal.text;
+    renderEcdsa();
+    renderAudit();
+  }
+
+  function renderEcdsa(){
+    var o = LIVE.own, n = LIVE.data;
+    var pill = el('ecdsaPill'), box = el('ecdsaResult');
+    if (!pill || !box) return;
+    var tone = 'mute', ptxt = '미확인', cls = '';
+    if (o.state === 'ok'){ tone = 'ok'; cls = 'ok'; ptxt = (o.matchesSender === false) ? '검증 통과 · 대상 별도' : '검증 통과'; }
+    else if (o.state === 'bad'){ tone = 'bad'; cls = 'bad'; ptxt = '불일치 · 보류'; }
+    else if (o.state === 'invalid'){ tone = 'bad'; cls = 'bad'; ptxt = '검증 불가'; }
+    pill.className = 'pill ' + tone; pill.textContent = ptxt;
+    box.className = 'ecdsa-result' + (cls ? ' ' + cls : '');
+    var targetVal = el('ecdsaTarget') ? el('ecdsaTarget').value.trim() : (o.expected || '');
+    if (o.state === 'none'){
+      box.innerHTML = '<div class="ec-top"><div class="ec-title">아직 서명 검증을 실행하지 않았습니다 — 현재 [근거 ④-a] 지갑 소유권은 <b>미확인(갭)</b>입니다</div><span class="pill mute">미확인</span></div>' +
+        '<div class="ec-note">① 정상 서명 테스트 · ② 타인 지갑·위조 서명 테스트 · ③ 지갑 연결(Trust Wallet · MetaMask)/직접 입력 중 하나로 서명을 검증하면, 결과가 아래 AML 체크리스트 · 주장↔근거 매트릭스 · 검토 의견서 초안 · SHA-256 감사 증적에 <b>자동 반영</b>됩니다.<br>검증 대상 지갑: <span class="mono">' + esc(targetVal || '—') + '</span> · 조회 TX 송신 지갑: <span class="mono">' + esc(senderShort()) + '</span></div>';
+      return;
+    }
+    var title, desc;
+    if (o.state === 'ok'){
+      if (o.matchesSender === false){
+        title = '서명 검증 통과 — 다만 조회 TX의 송신 지갑과는 다른 주소입니다';
+        desc = '서명에서 복원한 주소가 <b>검증 대상 지갑</b>과 일치합니다. 그러나 검증 대상이 조회한 TX의 송신 지갑(' + esc(senderShort()) + ')과 달라, 이 TX의 송신 지갑 소유 증명으로는 아직 <b>미확인</b>으로 기록됩니다. 실제 송신 지갑으로 서명받아 검증하세요.';
+      } else {
+        title = '서명 검증 통과 — 서명자 공개키(주소)가 검증 대상 지갑과 일치합니다';
+        desc = '일회용 챌린지에 대한 ECDSA 서명에서 복원한 공개키 주소가 검증 대상 지갑(= 조회 TX 송신 지갑)과 일치합니다. ECDSA 검증식(u₁G + u₂Q의 x ≡ r mod n)도 통과했습니다. 이는 <b>지갑 개인키 소유</b>의 암호학적 확인이며, 최초 취득자금과는 별개입니다.';
+      }
+    } else if (o.state === 'bad'){
+      title = '서명 불일치 — 타인 지갑 서명 또는 위조 의심 · 소유권 증명 보류';
+      desc = '서명에서 복원한 주소(<span class="mono">' + esc(o.recovered || '—') + '</span>)가 검증 대상 지갑(<span class="mono">' + esc(o.expected || '—') + '</span>)과 다릅니다. 이 서명은 채택하지 않고 <b>소유권 증명 보류</b>로 기록합니다 — 본인 지갑의 재서명을 요청하세요.';
+    } else {
+      title = '서명 검증 불가 — 형식·수식 오류';
+      desc = esc(o.note || '서명값을 확인하세요.');
+    }
+    var rows = [];
+    rows.push(['검증 방법', esc(o.method || '—')]);
+    if (o.recovered) rows.push(['복원된 서명자 주소', '<span class="mono">' + esc(o.recovered) + '</span>']);
+    rows.push(['검증 대상 지갑', '<span class="mono">' + esc(o.expected || targetVal || '—') + '</span>']);
+    if (o.sig) rows.push(['서명 (r · s · v)', '<span class="mono">0x' + esc(String(o.sig).replace(/^0x/i, '').slice(0, 16)) + '… · v=' + esc(String(o.v)) + '</span>']);
+    if (o.at) rows.push(['검증 시각', esc(fmtTs(o.at))]);
+    box.innerHTML = '<div class="ec-top"><div class="ec-title">' + title + '</div><span class="pill ' + tone + '">' + esc(ptxt) + '</span></div>' +
+      '<div class="ec-kv">' + rows.map(function(r){ return '<div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div>'; }).join('') + '</div>' +
+      '<div class="ec-note">' + desc + ((o.note && o.state !== 'invalid') ? '<br>' + esc(o.note) : '') + '</div>';
+  }
+
+  function verifyAndApply(msg, sigHex, expected, method){
+    var n = LIVE.data; if (!n) return null;
+    var exp = String(expected || '').trim();
+    var rec;
+    try {
+      rec = recoverPersonal(msg, sigHex);
+    } catch (e) {
+      LIVE.own = { state: 'invalid', method: method, expected: exp, recovered: '', sig: String(sigHex || '').trim(), msg: msg, v: null, at: Date.now(), matchesSender: null, note: (e && e.message) ? e.message : '서명 검증 실패' };
+      afterOwnershipChange();
+      return LIVE.own;
+    }
+    var t20 = addressTo20(exp), r20 = rec.address.slice(2).toLowerCase();
+    var s20 = addressTo20(senderAddr());
+    var match = !!(t20 && t20 === r20);
+    var sigFull = '0x' + rec.r.toString(16).padStart(64, '0') + rec.s.toString(16).padStart(64, '0') + Number(rec.v).toString(16).padStart(2, '0');
+    var own = {
+      state: match ? 'ok' : 'bad', method: method, expected: exp, recovered: rec.address, sig: sigFull,
+      v: rec.v, msg: msg, at: Date.now(),
+      matchesSender: match ? !!(s20 && s20 === r20) : false,
+      note: ''
+    };
+    if (!t20){
+      own.state = 'invalid';
+      own.note = '검증 대상 지갑 주소 형식이 올바르지 않습니다 (EVM 0x… 40자리 또는 TRON T… 주소 필요).';
+    } else if (!match && own.recovered){
+      own.note = '서명 원문이 챌린지와 같은지, 서명을 요청한 지갑이 검증 대상과 같은지 확인하세요.';
+    }
+    LIVE.own = own;
+    afterOwnershipChange();
+    return own;
+  }
+
+  function afterOwnershipChange(){
+    renderEcdsa();
+    refreshVerdict();
+    computeAuditDigest();
+  }
+
+  function refreshVerdict(){
+    var n = LIVE.data; if (!n) return;
+    var checks = buildLiveChecks(n);
+    renderChecks(checks);
+    var claims = buildLiveClaims(n);
+    renderClaims(claims);
+    renderMemo(n, checks, claims);
+  }
+
+  /* ---------------- SHA-256 audit digest (Ch.8) ---------------- */
+  function onchainCanonical(n){
+    var io = function(list){ return (list || []).map(function(x){ return String(x.addr) + ':' + fmtCoin(x.amount, x.symbol === 'BTC' ? 8 : 6) + ':' + x.symbol; }).join('|'); };
+    return ['chain=' + n.chain, 'txid=' + n.txid, 'block=' + (n.blockHeight || ''), 'time=' + (n.timestamp || ''), 'confirmed=' + (n.confirmed ? 1 : 0),
+      'success=' + (n.success === false ? 0 : 1), 'amount=' + n.amountMain, 'fee=' + n.fee + ' ' + n.feeSymbol,
+      'in=' + io(n.inputs), 'out=' + io(n.outputs), 'source=' + n.source].join(';');
+  }
+  function ownershipCanonical(){
+    var o = LIVE.own;
+    return ['state=' + o.state, 'method=' + (o.method || ''), 'expected=' + (o.expected || ''), 'recovered=' + (o.recovered || ''),
+      'sig=' + (o.sig || ''), 'matchesSender=' + (o.matchesSender === null ? '' : String(o.matchesSender))].join(';');
+  }
+  async function sha256Hex(str){
+    var data = utf8(str);
+    if (window.crypto && crypto.subtle && crypto.subtle.digest){
+      var buf = await crypto.subtle.digest('SHA-256', data);
+      return bytesToHex(new Uint8Array(buf));
+    }
+    throw new Error('crypto.subtle.digest를 사용할 수 없는 환경입니다');
+  }
+  async function computeAuditDigest(){
+    var n = LIVE.data; if (!n) return;
+    var seq = ++LIVE.digestSeq, chal = LIVE.chal;
+    try {
+      var leaf1 = await sha256Hex('TN-AUDIT-v1|LEAF1|ONCHAIN|case=' + chal.caseId + '|' + onchainCanonical(n));
+      var leaf2 = await sha256Hex('TN-AUDIT-v1|LEAF2|OWNERSHIP|case=' + chal.caseId + '|nonce=' + chal.nonce + '|msg=' + chal.text + '|' + ownershipCanonical());
+      var root = await sha256Hex('TN-AUDIT-v1|ROOT|' + leaf1 + '|' + leaf2);
+      if (seq !== LIVE.digestSeq || n !== LIVE.data) return;
+      LIVE.digest = { leaf1: leaf1, leaf2: leaf2, root: root, at: Date.now(), alg: 'SHA-256 · crypto.subtle.digest · Merkle 2-leaf root' };
+    } catch (e) {
+      if (seq !== LIVE.digestSeq || n !== LIVE.data) return;
+      LIVE.digest = { error: (e && e.message) ? e.message : 'SHA-256 계산 실패', at: Date.now() };
+    }
+    renderAudit();
+    refreshVerdict();
+  }
+  function renderAudit(){
+    var d = LIVE.digest, box = el('auditDigest'), pill = el('auditPill');
+    if (!box || !pill) return;
+    if (!d){
+      pill.className = 'pill info'; pill.textContent = '계산 중…'; box.textContent = '—';
+      el('auditLeaf1').innerHTML = '<b>LEAF 1 · 온체인 TXID 요약</b>—';
+      el('auditLeaf2').innerHTML = '<b>LEAF 2 · ECDSA 소유 증명 결과</b>—';
+      return;
+    }
+    if (d.error){
+      pill.className = 'pill bad'; pill.textContent = '계산 불가'; box.textContent = '— (' + d.error + ')';
+      return;
+    }
+    pill.className = 'pill ok'; pill.textContent = '무결성 해시 고정';
+    box.textContent = d.root;
+    el('auditLeaf1').innerHTML = '<b>LEAF 1 · 온체인 TXID 요약</b>' + d.leaf1;
+    el('auditLeaf2').innerHTML = '<b>LEAF 2 · ECDSA 소유 증명 결과</b>' + d.leaf2;
   }
 
   /* ---------------- fetch helpers ---------------- */
@@ -2145,14 +2658,12 @@ lockFrom(2);
   }
 
   function renderLive(n, ms){
+    startOwnershipCase(n);
     renderKpis(n, ms);
     renderFlow(n);
-    var checks = buildLiveChecks(n);
-    renderChecks(checks);
-    var claims = buildLiveClaims(n);
-    renderClaims(claims);
-    renderMemo(n, checks, claims);
     el('liveResult').classList.remove('hidden');
+    refreshVerdict();
+    computeAuditDigest();
     requestAnimationFrame(function(){ drawFlowLinks(); });
     window.setTimeout(drawFlowLinks, 150);
   }
@@ -2372,10 +2883,25 @@ lockFrom(2);
         detail: '이 체인의 공개 API는 위험 표시를 제공하지 않습니다. 제재(OFAC)·위험 주소 스크리닝은 별도 도구로 확인해야 합니다.' });
     }
 
-    /* 6. [갭] 지갑 소유권 */
+    /* 6. 지갑 소유권 — ECDSA 서명 검증 결과 반영 (Ch.15·19) */
     var sendAddr = (n.inputs && n.inputs[0]) ? addrShort(n.inputs[0].addr) : '송신 지갑';
-    out.push({ tone: 'bad', tag: '소명 필요', title: '[갭] 지갑 소유권 증빙 미확인',
-      detail: '송신 지갑 ' + sendAddr + '이(가) 고객 본인 소유라는 증빙이 온체인으로는 확인되지 않습니다 — 전자서명 메시지 또는 거래소 계정 내역(본인 명의) 별도 제출이 필요합니다.' });
+    var own = LIVE.own || ownNone();
+    if (own.state === 'ok' && own.matchesSender){
+      out.push({ tone: 'ok', tag: '확인', title: '지갑 소유권 서명 검증 통과 — ECDSA(secp256k1) 일치',
+        detail: '일회용 챌린지에 대한 서명에서 복원한 공개키 주소 ' + own.recovered + '이(가) 조회 TX의 송신 지갑 ' + sendAddr + '과 일치합니다(검증 방법: ' + own.method + ' · ' + fmtTs(own.at) + '). 지갑 개인키 소유의 암호학적 확인이며, 최초 취득자금과는 별개입니다.' });
+    } else if (own.state === 'ok'){
+      out.push({ tone: 'ok', tag: '검증 통과', title: 'ECDSA 지갑 소유 서명 검증 통과 — 다만 조회 TX 송신 지갑과 다른 주소',
+        detail: '서명에서 복원한 주소 ' + own.recovered + '이(가) 검증 대상 지갑과 일치합니다(검증 방법: ' + own.method + '). 그러나 조회한 TX의 송신 지갑 ' + sendAddr + '과는 다른 주소여서, 이 TX의 송신 지갑 소유 증명으로는 미확인으로 기록합니다.' });
+    } else if (own.state === 'bad'){
+      out.push({ tone: 'bad', tag: '보류', title: '[갭] 지갑 소유권 서명 불일치 — ECDSA 검증 보류',
+        detail: '서명에서 복원한 서명자 주소 ' + (own.recovered || '—') + '이(가) 검증 대상 지갑(' + (own.expected || '—') + ')과 다릅니다. 타인 지갑 서명·위조 가능성이 있어 소유권 증명을 보류하고, 송신 지갑 ' + sendAddr + '의 본인 서명을 다시 요청해야 합니다.' });
+    } else if (own.state === 'invalid'){
+      out.push({ tone: 'bad', tag: '검증 불가', title: '[갭] 지갑 소유권 서명 검증 불가 — 서명 형식·수식 오류',
+        detail: (own.note || '서명값을 확인할 수 없습니다.') + ' 송신 지갑 ' + sendAddr + '이(가) 고객 본인 소유라는 증빙이 아직 확인되지 않았습니다.' });
+    } else {
+      out.push({ tone: 'bad', tag: '소명 필요', title: '[갭] 지갑 소유권 증빙 미확인',
+        detail: '송신 지갑 ' + sendAddr + '이(가) 고객 본인 소유라는 증빙이 온체인으로는 확인되지 않습니다 — 아래 ‘지갑 소유 증명(ECDSA 서명 검증)’ 패널에서 일회용 챌린지에 대한 서명을 검증하거나, 거래소 계정 내역(본인 명의)을 별도 제출해야 합니다.' });
+    }
 
     /* 7. [갭] 최초 취득자금 */
     out.push({ tone: 'bad', tag: '소명 필요', title: '[갭] 최초 취득자금(원화) 출처 미확인',
@@ -2384,6 +2910,19 @@ lockFrom(2);
     /* 8. 매각·은행 입금 대조 */
     out.push({ tone: 'warn', tag: '주의', title: '매각 대금 · 은행 입금 대조 필요',
       detail: '온체인 이동 금액은 거래소 매도 체결금·수수료 차감 후 은행 입금액과 다를 수 있습니다. 거래소 매도·출금 내역서와 은행 입금 내역을 대조해야 합니다.' });
+
+    /* 9. SHA-256 감사 증적 (Ch.8) */
+    var dg = LIVE.digest;
+    if (dg && dg.root){
+      out.push({ tone: 'ok', tag: '확인', title: 'SHA-256 감사 증적 생성 — 머클 루트 고정',
+        detail: '온체인 TXID 요약(leaf 1)과 ECDSA 소유 증명 결과(leaf 2)를 SHA-256으로 해시하고 묶은 머클 루트 ' + dg.root.slice(0, 24) + '… 를 생성했습니다. 조회·검증 내용이 한 글자라도 바뀌면 해시가 달라져 화면 캡처·기록 위조를 탐지할 수 있습니다.' });
+    } else if (dg && dg.error){
+      out.push({ tone: 'warn', tag: '주의', title: 'SHA-256 감사 증적 계산 불가',
+        detail: dg.error + ' — 보안 컨텍스트(https·localhost)에서 crypto.subtle를 사용할 수 있어야 합니다.' });
+    } else {
+      out.push({ tone: 'info', tag: '참고', title: 'SHA-256 감사 증적 계산 중',
+        detail: '브라우저 내장 crypto.subtle.digest(SHA-256)로 온체인 요약과 소유 증명 결과의 감사 해시를 계산하고 있습니다.' });
+    }
 
     return out;
   }
@@ -2431,11 +2970,30 @@ lockFrom(2);
       ev: '출력: ' + (ioList(n.outputs) || '—'),
       status: { t: '확인(이동)', k: 'ok' }
     });
-    c.push({
-      no: '4', tag: '[근거 ④-a]', title: '송신 지갑은 고객 본인 소유이다', scope: '별도 서류 = 소유권',
-      ev: '제출 서류 없음 — 전자서명 메시지 · 거래소 계정 내역으로 확인 필요 (온체인으로는 확인 불가)',
-      status: { t: '미확인(갭)', k: 'bad' }
-    });
+    var own = LIVE.own || ownNone();
+    var ownClaim;
+    if (own.state === 'ok' && own.matchesSender){
+      ownClaim = { scope: '별도 서류·암호학 = 소유권 (ECDSA)',
+        ev: 'ECDSA(secp256k1) 서명 검증 일치 — 일회용 챌린지에 대한 personal_sign 서명에서 복원한 주소 ' + own.recovered + ' = 조회 TX 송신 지갑. 검증 방법: ' + own.method + ' · 서명 0x' + String(own.sig).replace(/^0x/i, '').slice(0, 16) + '… · v=' + own.v + ' · ' + fmtTs(own.at) + ' (개인키 미요구)',
+        status: { t: '확인(서명 검증)', k: 'ok' } };
+    } else if (own.state === 'ok'){
+      ownClaim = { scope: '별도 서류·암호학 = 소유권 (ECDSA)',
+        ev: 'ECDSA 서명 검증 통과 — 복원 주소 ' + own.recovered + ' = 검증 대상 지갑 (' + own.method + ' · ' + fmtTs(own.at) + '). 다만 검증 대상이 조회 TX 송신 지갑(' + senderShort() + ')과 다른 주소여서 송신 지갑 소유 증명으로는 미확인',
+        status: { t: '검증 통과 · 대상 별도', k: 'warn' } };
+    } else if (own.state === 'bad'){
+      ownClaim = { scope: '별도 서류·암호학 = 소유권 (ECDSA)',
+        ev: 'ECDSA 서명 검증 불일치 — 서명에서 복원한 주소 ' + (own.recovered || '—') + ' ≠ 검증 대상 지갑 ' + (own.expected || '—') + '. 타인 지갑 서명·위조 의심 → 소유권 증명 보류 (' + own.method + ' · ' + fmtTs(own.at) + ')',
+        status: { t: '불일치·보류', k: 'bad' } };
+    } else if (own.state === 'invalid'){
+      ownClaim = { scope: '별도 서류·암호학 = 소유권 (ECDSA)',
+        ev: 'ECDSA 서명 검증 불가 — ' + (own.note || '서명 형식·수식 오류'),
+        status: { t: '검증 불가', k: 'bad' } };
+    } else {
+      ownClaim = { scope: '별도 서류 = 소유권',
+        ev: '제출 서류 없음 — 아래 지갑 소유 증명(ECDSA) 패널에서 서명 검증 필요 · 또는 거래소 계정 내역(본인 명의) (온체인으로는 확인 불가)',
+        status: { t: '미확인(갭)', k: 'bad' } };
+    }
+    c.push({ no: '4', tag: '[근거 ④-a]', title: '송신 지갑은 고객 본인 소유이다', scope: ownClaim.scope, ev: ownClaim.ev, status: ownClaim.status });
     c.push({
       no: '5', tag: '[근거 ④-b]', title: '최초 취득자금의 원화 출처가 소명된다', scope: '별도 서류 = 최초 취득자금',
       ev: '제출 서류 없음 — 소득·이체 내역, 증여세 신고서 등으로 확인 필요 (온체인으로는 확인 불가)',
@@ -2456,7 +3014,9 @@ lockFrom(2);
   function buildLiveMemo(n, checks, claims){
     var L = [];
     var bar = '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
-    var docNo = 'TN-AML-LIVE-' + fmtDateCompact(new Date(LIVE.lastQueryAt || Date.now())) + '-' + String(n.txid).replace(/^0x/i, '').slice(0, 6).toUpperCase();
+    var own = LIVE.own || ownNone();
+    var dg = LIVE.digest;
+    var docNo = caseIdOf(n);
     L.push(bar);
     L.push('TrustNexus · AML 자금출처 검토 의견서 초안 (v2 실시간 온체인 추적)');
     L.push('문서번호 : ' + docNo);
@@ -2497,21 +3057,60 @@ lockFrom(2);
     checks.forEach(function(c){ L.push(' ' + mark[c.tone] + ' ' + c.title + ' — ' + c.detail); });
     L.push('');
     L.push('5. 소명 필요 항목 (보완 요청)');
-    L.push(' ① 지갑 소유권 증빙: 송신 지갑(' + ((n.inputs && n.inputs[0]) ? addrShort(n.inputs[0].addr) : '—') + ')이 고객 본인 소유임을 확인할 수 있는 전자서명 메시지 또는 거래소 계정 내역');
+    if (own.state === 'ok' && own.matchesSender){
+      L.push(' ① 지갑 소유권 증빙: [충족 · 암호학 검증] ECDSA 서명 검증 일치 — 서명자 주소 ' + own.recovered + ' = 조회 TX 송신 지갑 (' + own.method + ' · ' + fmtTs(own.at) + ')');
+    } else if (own.state === 'ok'){
+      L.push(' ① 지갑 소유권 증빙: [검증 통과 · 대상 별도] 서명 복원 주소 ' + own.recovered + ' = 검증 대상 지갑 (' + own.method + ') — 다만 조회 TX 송신 지갑(' + senderShort() + ')과 다른 주소여서, 송신 지갑의 서명을 별도 제출받아야 합니다');
+    } else if (own.state === 'bad'){
+      L.push(' ① 지갑 소유권 증빙: [불일치 · 보류] 서명 복원 주소 ' + (own.recovered || '—') + ' ≠ 검증 대상 지갑 ' + (own.expected || '—') + ' — 본인 지갑의 재서명이 필요합니다 (' + own.method + ' · ' + fmtTs(own.at) + ')');
+    } else if (own.state === 'invalid'){
+      L.push(' ① 지갑 소유권 증빙: [검증 불가] ' + (own.note || '서명 형식·수식 오류') + ' — 서명값 재확인 또는 거래소 계정 내역 제출이 필요합니다');
+    } else {
+      L.push(' ① 지갑 소유권 증빙: 송신 지갑(' + ((n.inputs && n.inputs[0]) ? addrShort(n.inputs[0].addr) : '—') + ')이 고객 본인 소유임을 확인할 수 있는 전자서명 메시지 또는 거래소 계정 내역');
+    }
     L.push(' ② 최초 취득자금 증빙: 급여 원천징수영수증 · 예적금 해지 내역 · 증여세 신고서 · 계좌 이체 내역 등');
     L.push(' ③ 거래 목적 및 매각·입금 대조: 거래소 매도 체결·출금 내역서와 은행 입금 내역(수수료 차감 대조)');
     var hasExchange = (n.inputs || []).concat(n.outputs || []).some(isExchangeLabel);
     if (hasExchange) L.push(' ④ 거래소 핫월렛 경유 확인: 해당 거래소 계정의 본인 명의·출금·입금 내역서');
     L.push('');
-    L.push('6. 담당자 판단 권고 (판정 아님)');
-    if (n.riskFlag === true) {
+    L.push('6. 암호학적 무결성 · 소유 증명 (Boneh & Shoup Ch.8 · 15 · 19)');
+    L.push(' · 일회용 챌린지(Nonce): ' + (LIVE.chal ? LIVE.chal.text : '—'));
+    var ownStateTxt = (own.state === 'none') ? '미확인' : (own.state === 'ok' ? '검증 통과' : (own.state === 'bad' ? '불일치·보류' : '검증 불가'));
+    var ownLine;
+    if (own.state === 'none') ownLine = '아직 서명 검증을 실행하지 않았습니다 (secp256k1 · EIP-191 personal_sign — 개인키 미요구).';
+    else if (own.state === 'ok') ownLine = '복원된 서명자 주소 ' + own.recovered + ' = 검증 대상 지갑' + (own.matchesSender === false ? ' (조회 TX 송신 지갑과는 다른 주소)' : ' (= 조회 TX 송신 지갑)') + ' · ' + own.method;
+    else if (own.state === 'bad') ownLine = '복원 주소 ' + (own.recovered || '—') + ' ≠ 검증 대상 지갑 ' + (own.expected || '—') + ' · ' + own.method + ' — 송신 지갑 재서명 필요';
+    else ownLine = (own.note || '서명 형식·수식 오류');
+    L.push(' · ECDSA 지갑 소유 증명(' + ownStateTxt + '): ' + ownLine);
+    if (own.sig && own.state !== 'invalid' && own.state !== 'none') L.push('   서명값: ' + own.sig + ' (v=' + own.v + ', ' + fmtTs(own.at) + ')');
+    L.push(' · 개인키는 요구하지 않았으며, 공개키(지갑 주소)·서명·원문만으로 검증했습니다.');
+    if (dg && dg.root){
+      L.push(' · SHA-256 감사 증적 (Merkle 2-leaf root, Ch.8):');
+      L.push('   AUDIT DIGEST = ' + dg.root);
+      L.push('   leaf 1 (온체인 TXID 요약)     = ' + dg.leaf1);
+      L.push('   leaf 2 (ECDSA 소유 증명 결과) = ' + dg.leaf2);
+      L.push('   ※ crypto.subtle.digest(SHA-256)로 계산 · 조회·검증 내용이 바뀌면 해시가 달라져 캡처·기록 위조를 탐지합니다.');
+    } else {
+      L.push(' · SHA-256 감사 증적: ' + (dg && dg.error ? '계산 불가 — ' + dg.error : '계산 중'));
+    }
+    L.push('');
+    L.push('7. 담당자 판단 권고 (판정 아님)');
+    if (own.state === 'bad'){
+      L.push(' · 권고: 보류 — 지갑 소유권 서명 불일치, 본인 지갑 재서명·소명 후 재검토');
+      L.push(' · 사유: 서명에서 복원한 주소(' + (own.recovered || '—') + ')가 검증 대상 지갑(' + (own.expected || '—') + ')과 다릅니다.');
+    } else if (n.riskFlag === true) {
       L.push(' · 권고: 위험 표시 확인 — 제재·위험 주소 스크리닝 후 STR 상신 검토');
       L.push(' · 사유: 데이터 소스가 위험(risk) 표시를 반환했습니다.');
+    } else if (own.state === 'ok' && own.matchesSender) {
+      L.push(' · 권고: 추가 확인(EDD) — 최초 취득자금 서류 보완 후 재검토 (지갑 소유권은 ECDSA 서명 검증으로 확인됨)');
+      L.push(' · 사유: 온체인상 이동과 지갑 소유권(ECDSA 서명 일치)은 확인되나, 최초 취득자금 출처가 미확인입니다.');
     } else {
       L.push(' · 권고: 추가 확인(EDD) — 지갑 소유권·최초 취득자금 서류 보완 후 재검토');
       L.push(' · 사유: 온체인상 이동은 확인되나, 지갑 소유권과 최초 취득자금 출처가 미확인입니다.');
     }
-    L.push(' · 제외 범위: “지갑 소유권”·“최초 취득자금”은 확인 완료 범위에서 제외하고 미확인으로 기록합니다.');
+    if (own.state === 'ok' && own.matchesSender) L.push(' · 제외 범위: “최초 취득자금”은 확인 완료 범위에서 제외하고 미확인으로 기록합니다. (“지갑 소유권”은 ECDSA 서명 검증으로 확인되어 제외 목록에서 빠졌습니다.)');
+    else if (own.state === 'bad') L.push(' · 제외 범위: “지갑 소유권”(서명 불일치로 보류)과 “최초 취득자금”은 확인 완료 범위에서 제외하고 미확인으로 기록합니다.');
+    else L.push(' · 제외 범위: “지갑 소유권”·“최초 취득자금”은 확인 완료 범위에서 제외하고 미확인으로 기록합니다.');
     L.push('');
     L.push('※ 본 문서는 AI가 작성한 검토 초안입니다. 적합·부적합 판정과 최종 책임은 담당자·제2검토자에게 있습니다.');
     L.push('※ 온체인 데이터는 조회 시점의 공개 API 응답이며, 이후 체인 재구성(reorg) 등으로 달라질 수 있습니다.');
@@ -2522,9 +3121,16 @@ lockFrom(2);
     var text = buildLiveMemo(n, checks, claims);
     el('liveMemoBox').textContent = text;
     var pill = el('memoRecPill');
-    if (n.riskFlag === true) {
+    var own = LIVE.own || ownNone();
+    if (own.state === 'bad') {
+      pill.className = 'pill bad';
+      pill.textContent = '권고: 보류 — 지갑 소유권 서명 불일치 · 재서명 요청';
+    } else if (n.riskFlag === true) {
       pill.className = 'pill bad';
       pill.textContent = '권고: 위험 표시 확인 · STR 상신 검토';
+    } else if (own.state === 'ok' && own.matchesSender) {
+      pill.className = 'pill warn';
+      pill.textContent = '권고: 추가 확인(EDD) — 취득자금 서류 보완 (소유권 서명 확인됨)';
     } else {
       pill.className = 'pill warn';
       pill.textContent = '권고: 추가 확인(EDD) — 서류 보완 후 재검토';
@@ -2655,14 +3261,16 @@ lockFrom(2);
   }
 
   /* ---------------- copy / print ---------------- */
-  function copyText(txt){
+  function copyText(txt, okMsg){
+    var msg = okMsg || '의견서 초안을 클립보드에 복사했습니다';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(function(){
-        toast('의견서 초안을 클립보드에 복사했습니다');
-      }).catch(function(){ fallbackCopy(txt); });
-    } else fallbackCopy(txt);
+        toast(msg);
+      }).catch(function(){ fallbackCopy(txt, msg); });
+    } else fallbackCopy(txt, msg);
   }
-  function fallbackCopy(txt){
+  function fallbackCopy(txt, okMsg){
+    var msg = okMsg || '의견서 초안을 클립보드에 복사했습니다';
     try {
       var ta = document.createElement('textarea');
       ta.value = txt;
@@ -2670,11 +3278,89 @@ lockFrom(2);
       document.body.appendChild(ta); ta.focus(); ta.select();
       var ok = document.execCommand('copy');
       document.body.removeChild(ta);
-      toast(ok ? '의견서 초안을 클립보드에 복사했습니다' : '복사가 막힌 환경입니다 — 의견서 영역을 길게 눌러 복사하세요');
+      toast(ok ? msg : '복사가 막힌 환경입니다 — 화면에서 길게 눌러 복사하세요');
     } catch (e) {
-      toast('복사가 막힌 환경입니다 — 의견서 영역을 길게 눌러 복사하세요');
+      toast('복사가 막힌 환경입니다 — 화면에서 길게 눌러 복사하세요');
     }
   }
+
+  /* ---------------- demo signature / wallet connect (Trust Wallet · MetaMask) ---------------- */
+  function runDemoSignature(kind){
+    var n = LIVE.data;
+    if (!n || !LIVE.chal) return null;
+    if (!CRYPTO_OK || !DEMO_A.address){ toast('이 브라우저에서는 secp256k1 연산을 지원하지 않습니다 (BigInt 필요)'); return null; }
+    var signer = (kind === 'valid') ? DEMO_A : DEMO_B;
+    var method = (kind === 'valid') ? '시연용 정상 서명 테스트 — 공개 테스트 키 A로 서명' : '타인 지갑·위조 서명 테스트 — 다른 테스트 키 B로 서명';
+    /* 시연 테스트는 검증 대상을 시연용 지갑 A로 맞춰 진행한다 (개인키를 모르는 실제 지갑은 서명할 수 없기 때문) */
+    el('ecdsaTarget').value = DEMO_A.address;
+    el('msgInput').value = LIVE.chal.text;
+    var sig;
+    try { sig = personalSignDemo(signer.priv, LIVE.chal.text); }
+    catch (e) { toast('데모 서명 생성 실패: ' + (e && e.message ? e.message : e)); return null; }
+    el('sigInput').value = sig;
+    var own = verifyAndApply(LIVE.chal.text, sig, DEMO_A.address, method);
+    if (own) toast(own.state === 'ok' ? '① 시연용 정상 서명 — 검증 통과 (서명자 주소 일치)' : own.state === 'bad' ? '② 타인 지갑 서명 — 불일치 탐지 · 소유권 보류로 기록' : '서명 검증 불가 — ' + (own.note || ''));
+    return own;
+  }
+
+  /* 연결된 지갑 프로바이더에서 지갑 이름 감지: Trust Wallet / MetaMask / Web3 지갑 */
+  function walletProviderName(p){
+    if (!p) return 'Web3 지갑';
+    if (p.isTrust || p.isTrustWallet || (typeof window !== 'undefined' && p === window.trustwallet)) return 'Trust Wallet';
+    if (p.isMetaMask) return 'MetaMask';
+    return 'Web3 지갑';
+  }
+
+  /* 지갑 프로바이더 탐지 (Trust Wallet 우선, MetaMask 등 공통):
+     window.trustwallet || (window.ethereum && window.ethereum.providers ? providers.find(p => p.isTrust) || providers[0] : window.ethereum) */
+  function detectWalletProvider(){
+    var eth = (typeof window !== 'undefined') ? window.ethereum : null;
+    var tw = (typeof window !== 'undefined') ? window.trustwallet : null;
+    var p = null;
+    if (tw && typeof tw.request === 'function'){
+      p = tw;
+    } else if (eth && eth.providers && eth.providers.length){
+      p = Array.prototype.find.call(eth.providers, function(x){ return x && (x.isTrust || x.isTrustWallet); }) || eth.providers[0];
+    } else if (eth){
+      p = eth;
+    }
+    if (!p || typeof p.request !== 'function') return null;
+    return { provider: p, name: walletProviderName(p) };
+  }
+
+  async function connectWallet(){
+    var det = detectWalletProvider();
+    if (!det){
+      el('manualSign').open = true;
+      toast("Trust Wallet·MetaMask 확장이 감지되지 않았습니다. 아래 '서명값 직접 입력'에서 Trust Wallet 앱으로 서명한 값을 붙여넣어 검증할 수 있습니다.");
+      return null;
+    }
+    if (!LIVE.chal) return null;
+    var eth = det.provider, wname = det.name;
+    try {
+      var accts = await eth.request({ method: 'eth_requestAccounts' });
+      var acct = accts && accts[0];
+      if (!acct) throw new Error('연결된 계정이 없습니다.');
+      /* 연결 후 프로바이더 플래그 기준으로 지갑 이름 재확인 (Trust Wallet / MetaMask / Web3 지갑) */
+      wname = walletProviderName(eth);
+      var msg = LIVE.chal.text;
+      var hexMsg = '0x' + bytesToHex(utf8(msg));
+      var sig = await eth.request({ method: 'personal_sign', params: [hexMsg, acct] });
+      el('msgInput').value = msg;
+      el('sigInput').value = sig;
+      /* 대상 지갑이 시연용 기본값이거나 비어 있으면 연결한 지갑 계정을 대상 지갑으로 사용 */
+      var tv = el('ecdsaTarget').value.trim();
+      if (!tv || (DEMO_A.address && tv.toLowerCase() === DEMO_A.address.toLowerCase())) el('ecdsaTarget').value = acct;
+      var own = verifyAndApply(msg, sig, el('ecdsaTarget').value, wname + ' personal_sign (' + addrShort(acct) + ')');
+      if (own) toast(own.state === 'ok' ? wname + ' 서명 검증 통과 — 주소 일치' : own.state === 'bad' ? wname + ' 서명 복원 주소가 검증 대상 지갑과 다릅니다 — 보류' : '서명 검증 불가 — ' + (own.note || ''));
+      return own;
+    } catch (e) {
+      var code = e && e.code;
+      toast(code === 4001 ? wname + ' 서명이 취소되었습니다' : wname + ' 연결·서명 실패 — ' + (e && e.message ? e.message : '오류'));
+      return null;
+    }
+  }
+  var connectMetaMask = connectWallet; /* 기존 이름 호환 */
   function printMemo(){
     if (!LIVE.data) return;
     document.body.classList.add('print-memo');
@@ -2733,6 +3419,28 @@ lockFrom(2);
       if (!LIVE.data) return;
       saveText('TrustNexus_v2_검토의견서_초안_' + LIVE.data.chain + '_' + String(LIVE.data.txid).replace(/^0x/i, '').slice(0, 8) + '.txt', el('liveMemoBox').textContent);
     });
+    /* ECDSA 지갑 소유 증명 패널 */
+    el('btnCopyChallenge').addEventListener('click', function(){
+      var t = (LIVE.chal && LIVE.chal.text) || el('ecdsaChallenge').textContent;
+      copyText(t, '일회용 챌린지 문구를 클립보드에 복사했습니다');
+    });
+    el('btnDemoValid').addEventListener('click', function(){ runDemoSignature('valid'); });
+    el('btnDemoForged').addEventListener('click', function(){ runDemoSignature('forged'); });
+    el('btnMetaMask').addEventListener('click', connectWallet);
+    el('btnVerifySig').addEventListener('click', function(){
+      if (!LIVE.data) { toast('먼저 TXID를 조회하세요'); return; }
+      var msg = el('msgInput').value;
+      if (!msg) { toast('서명한 원문을 입력하세요'); return; }
+      var own = verifyAndApply(msg, el('sigInput').value, el('ecdsaTarget').value, '서명값 직접 입력');
+      if (own) toast(own.state === 'ok' ? '서명 검증 통과 — 소유권 증명이 일치합니다' : own.state === 'bad' ? '서명 불일치 — 소유권 증명 보류로 기록했습니다' : '서명을 검증할 수 없습니다 — ' + (own.note || ''));
+    });
+    el('btnResetChallenge').addEventListener('click', function(){
+      el('msgInput').value = (LIVE.chal && LIVE.chal.text) || '';
+      toast('서명 원문을 이 케이스의 챌린지로 되돌렸습니다');
+    });
+    el('ecdsaTarget').addEventListener('input', function(){
+      if (LIVE.own && LIVE.own.state === 'none') renderEcdsa();
+    });
     window.addEventListener('resize', function(){
       window.clearTimeout(initLive._rz);
       initLive._rz = window.setTimeout(drawFlowLinks, 120);
@@ -2746,7 +3454,14 @@ lockFrom(2);
   /* 테스트/검증용 훅 (읽기 전용) */
   window.TrustNexusLive = {
     S: LIVE, SAMPLES: SAMPLES, setMode: setMode,
-    query: function(txid, chain){ el('txidInput').value = txid; if (chain) LIVE.chain = chain; return runLiveQuery(chain || LIVE.chain); }
+    query: function(txid, chain){ el('txidInput').value = txid; if (chain) LIVE.chain = chain; return runLiveQuery(chain || LIVE.chain); },
+    demoValid: function(){ return runDemoSignature('valid'); },
+    demoForged: function(){ return runDemoSignature('forged'); },
+    detectWallet: function(){ return detectWalletProvider(); },
+    connectWallet: function(){ return connectWallet(); },
+    verify: function(msg, sig, target, method){ return verifyAndApply(msg, sig, target, method); },
+    crypto: { keccak256: keccak256, personalHash: personalHash, recover: recoverPersonal, sign: personalSignDemo,
+              sha256Hex: sha256Hex, addressTo20: addressTo20, demoA: DEMO_A, demoB: DEMO_B }
   };
 })();
 
