@@ -468,6 +468,18 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
 .bridge-banner .bb-d b{color:#fff}
 .bridge-banner ul{margin:6px 0 0;padding-left:18px;font-size:12px;color:#FFE3C4;line-height:1.6}
 .bridge-banner .bb-act{margin-top:9px;font-size:12.5px;font-weight:800;color:#fff;background:rgba(255,122,122,.18);border:1px dashed rgba(255,122,122,.55);border-radius:9px;padding:7px 10px}
+/* ===== external (unsupported by Korean KRW exchanges) EVM network banner ===== */
+.ext-banner{margin:0 0 14px;padding:15px 17px 14px 20px;border:1.5px solid rgba(255,122,122,.6);background:linear-gradient(135deg,rgba(255,122,122,.17),rgba(167,139,250,.13));border-radius:14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.ext-banner:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#FF7A7A,#A78BFA)}
+.ext-banner .bb-t{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15.5px;font-weight:900;color:#FFD6D6;letter-spacing:.01em}
+.ext-banner .bb-pill{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,122,122,.22);border:1px solid rgba(255,122,122,.55);color:#FFD6D6;white-space:nowrap}
+.ext-banner .bb-d{font-size:12.5px;color:#FFDCDC;line-height:1.6;margin-top:6px}
+.ext-banner .bb-d b{color:#fff}
+.ext-banner ul{margin:6px 0 0;padding-left:18px;font-size:12px;color:#FFE6E6;line-height:1.6}
+.ext-banner .bb-act{margin-top:9px;font-size:12.5px;font-weight:800;color:#fff;background:rgba(167,139,250,.22);border:1px dashed rgba(167,139,250,.65);border-radius:9px;padding:7px 10px}
+.flabel.unlabeled{font-weight:700;font-size:10.5px;color:var(--dim,#9FB0CC)}
+.sample.preset.ext{background:rgba(255,122,122,.12);border-color:rgba(255,122,122,.5);color:#FFD6D6}
+.sample.preset.ext .schip{background:linear-gradient(135deg,#FF7A7A,#A78BFA);color:#fff}
 .samples + .samples{margin-top:8px}
 .sample.preset{background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.36);color:#E4DBFF;font-weight:700}
 .sample.preset:hover{border-color:var(--cyan-line)}
@@ -480,6 +492,8 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
 @media print{
   .bridge-banner{background:#fff !important;border:1px solid #C28A00 !important;box-shadow:none !important}
   .bridge-banner .bb-t,.bridge-banner .bb-d,.bridge-banner .bb-act,.bridge-banner ul,.bridge-banner .bb-pill{color:#5B3600 !important}
+  .ext-banner{background:#fff !important;border:1px solid #B00020 !important;box-shadow:none !important}
+  .ext-banner .bb-t,.ext-banner .bb-d,.ext-banner .bb-act,.ext-banner ul,.ext-banner .bb-pill{color:#6B0010 !important}
 }
 </style>
 </head>
@@ -504,6 +518,7 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
 <div class="topnote">
   <div class="topnote-in">
     <b>v2 안내</b> — Mode 1(실시간 TXID 추적기)은 공개 온체인 API(mempool.space · Ethplorer · Blockscout · Blockchair · Tronscan · Kaia RPC · Aptos REST)를 브라우저에서 <b>직접 호출</b>합니다(API Key · 서버 없음). 한국 주요 거래소 USDT 4대 체인(<b>TRON · Ethereum · Kaia · Aptos</b>)과 Bitcoin을 조회하며, <b>크로스체인 브릿지 경유(체인 전환)</b>가 감지되면 결과 상단에 경고 배너와 추가 징구 항목을 자동 표시합니다.
+    또한 <b>0x + 64자리 TXID</b>가 기존 체인에 없으면 <b>Plasma(Chain ID 9745 · USDT0) · Arbitrum · BSC · Polygon · Optimism · Base · Avalanche C-Chain</b> 공개 RPC를 자동 탐색하고, 국내 원화거래소 미지원 외부 네트워크이면 <b>⚠️ 국내 원화거래소 미지원 외부 네트워크({체인명}) USDT 전송 감지</b> 경고 배너와 <b>“해외거래소 경유 우회·수수료 절감 체인 이동 가능성 — 앞단 해외거래소 입출금 내역(CSV) 및 트래블룰 매칭 추가 징구 필요”</b>를 자동 반영합니다. <b>Binance · Bybit · Gate.io · OKX · Upbit · Bithumb</b> 공개 핫월렛 라벨은 <b>추정</b>으로 표시하고, 라벨 DB에 없는 주소는 <b>미라벨 지갑 — 거래소 입출금 내역서로 확인 필요</b>로 구분합니다.
     조회 결과에는 <b>ECDSA 지갑 소유 서명 검증</b>(secp256k1 · Boneh &amp; Shoup Ch.15·19)과 <b>SHA-256 감사 증적</b>(Ch.8) 패널이 붙으며, 개인키는 어느 경우에도 요구하지 않습니다. 지갑 연결은 <b>Trust Wallet · MetaMask</b> 확장을 모두 지원하며, 확장이 없으면 Trust Wallet 앱으로 서명한 값을 직접 입력해 검증할 수 있습니다.
     Mode 2(AML 사례 시뮬레이터)는 외부 요청 없이 동작합니다. 입력값은 브라우저 안에서만 처리되고 <b>저장·전송되지 않습니다.</b>
   </div>
@@ -525,9 +540,12 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
         <span class="hchip">TRON · Tronscan</span>
         <span class="hchip">KAIA · public-en.node.kaia.io RPC</span>
         <span class="hchip">APTOS · Aptos Labs REST → PublicNode</span>
+        <span class="hchip">PLASMA · rpc.plasma.to → USDT0</span>
         <span class="hchip cyan">CORS 응답 검증 완료</span>
         <span class="hchip cyan">한국 거래소 USDT 4대 체인 · TRON · Ethereum · Kaia · Aptos</span>
         <span class="hchip cyan">⚠️ 크로스체인 브릿지 경유 자동 감지</span>
+        <span class="hchip cyan">⚠️ 국내 미지원 외부 EVM(Plasma 등) 자동 감지 · 경고</span>
+        <span class="hchip cyan">🏦 거래소 핫월렛 라벨(추정) · Binance·Bybit·Gate.io·OKX·Upbit·Bithumb</span>
         <span class="hchip cyan">🔏 ECDSA 지갑 소유 서명 검증 · secp256k1</span>
         <span class="hchip"># SHA-256 감사 증적 · 머클 루트</span>
       </div>
@@ -547,6 +565,8 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
         <button class="cpill" data-chain="TRON" type="button">Tron · TRC-20 USDT</button>
         <button class="cpill" data-chain="KAIA" type="button">Kaia · 카이아 USDT</button>
         <button class="cpill" data-chain="APTOS" type="button">Aptos · 앱토스 USDT</button>
+        <button class="cpill" data-chain="EXT" type="button">외부 EVM · 자동 탐색</button>
+        <button class="cpill" data-chain="PLASMA" type="button">Plasma · USDT0</button>
       </div>
 
       <div class="txrow">
@@ -563,6 +583,8 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
         <button class="btn sm sample" data-sample="KAIA" type="button"><span class="schip">KAIA</span> 400,000 USDT 전송</button>
         <button class="btn sm sample" data-sample="APTOS" type="button"><span class="schip">APTOS</span> 1,222,400 USDT 전송</button>
         <button class="btn sm sample" data-sample="ETH_BRIDGE" type="button"><span class="schip">BRIDGE</span> Across 브릿지 경유 (ETH)</button>
+        <button class="btn sm sample" data-sample="PLASMA" type="button"><span class="schip">PLASMA</span> USDT0 전송 (외부 EVM)</button>
+        <button class="btn sm sample" data-sample="ETH_BYBIT" type="button"><span class="schip">BYBIT</span> Bybit 핫월렛 출금 (ETH)</button>
       </div>
 
       <div class="samples" id="presetRow">
@@ -573,6 +595,7 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
         <button class="btn sm sample preset" data-preset="PRESET_KAIA" type="button"><span class="schip">KAIA</span> 프리셋</button>
         <button class="btn sm sample preset" data-preset="PRESET_APTOS" type="button"><span class="schip">APTOS</span> 프리셋</button>
         <button class="btn sm sample preset bridge" data-preset="PRESET_BRIDGE" type="button"><span class="schip">⚠ BRIDGE</span> 크로스체인 경유 시연</button>
+        <button class="btn sm sample preset ext" data-preset="PRESET_PLASMA" type="button"><span class="schip">⚠ PLASMA</span> 외부 네트워크 시연 (USDT0)</button>
       </div>
 
       <div id="liveStatus" class="live-status" role="status" aria-live="polite"></div>
@@ -580,6 +603,8 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
     </section>
 
     <div id="liveResult" class="hidden">
+
+      <section class="ext-banner hidden" id="extBanner" role="alert" aria-live="polite"></section>
 
       <section class="bridge-banner hidden" id="bridgeBanner" role="alert" aria-live="polite"></section>
 
@@ -718,7 +743,9 @@ details.guide .body code{background:rgba(255,255,255,.06);border:1px solid var(-
           <li><b>KAIA</b> — <code>public-en.node.kaia.io</code> 공개 JSON-RPC(<code>eth_getTransactionByHash</code> · <code>eth_getTransactionReceipt</code> · <code>eth_getBlockByNumber</code>)로 조회하고, 영수증의 ERC-20 <code>Transfer</code> 로그를 해독합니다. Kaia USDT(<code>0xd077a4…4fdb</code>)와 Wormhole·Stargate 브릿지 자산(<code>0x5c13e3…</code> · <code>0x902509…</code>)을 내장 라벨로 구분합니다.</li>
           <li><b>APTOS</b> — <code>api.mainnet.aptoslabs.com/v1/transactions/by_hash/{txid}</code> 우선, 429 등 실패 시 <code>aptos-rest.publicnode.com/v1</code>로 자동 대체합니다. <code>0x1::primary_fungible_store::transfer</code> payload와 FungibleAsset Withdraw/Deposit 이벤트를 해독해 Aptos USDT(<code>0x357b0b…dc2b</code> · 6자리) 전송을 표시합니다.</li>
           <li><b>크로스체인 브릿지 · 체인 호핑 감지</b> — Wormhole · LayerZero · Stargate · Allbridge · Orbiter · Across 등 알려진 브릿지 컨트랙트/모듈 주소, 브릿지 함수 셀렉터(<code>transferTokens</code> · <code>send</code> · <code>swap</code> · <code>deposit</code> 등), 브릿지 발행(래핑) USDT·스테이블 자산, 오프라인 시연 프리셋의 브릿지 표시를 자동 감지합니다. 감지되면 결과 상단에 <b>⚠️ 크로스체인 브릿지 경유 감지</b> 경고 배너를 띄우고, AML 체크리스트·주장↔근거 매트릭스·검토 의견서 초안에 <b>“반대편 체인 수취 TXID 및 거래소 트래블룰·입출금 CSV 추가 징구 필요”</b> 항목을 자동 반영합니다.</li>
-          <li><b>오프라인 프리셋</b> — 발표장 네트워크가 차단되어도 시연할 수 있도록, 2026-12-21에 실제 메인넷 TX를 조회해 캡처한 스냅샷(5개 체인 + 브릿지 경유 1건)을 내장했습니다. 프리셋은 공개 API를 호출하지 않고 표시되며 화면에 ‘오프라인 스냅샷’이라고 명시됩니다.</li>
+          <li><b>국내 미지원 외부 EVM 네트워크 자동 감지 (Plasma 등)</b> — <code>0x + 64자리</code> TXID가 기존 체인(Ethereum · Kaia · Aptos)에 없으면 <b>Plasma</b>(Chain ID 9745 · <code>rpc.plasma.to</code> · USDT0 <code>0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb</code> · 6 decimals · 네이티브 가스 XPL) · Arbitrum · BSC · Polygon · Optimism · Base · Avalanche C-Chain의 공개 JSON-RPC를 조용히 추가 탐색합니다. 발견되면 From · To · 토큰/금액 · 블록 · 타임스탬프를 정상 파싱해 보여 주되, 결과 상단에 <b>⚠️ 국내 원화거래소 미지원 외부 네트워크({체인명}) USDT 전송 감지</b> 경고 배너를 띄우고, AML 체크리스트 · 주장↔근거 매트릭스 · 검토 의견서 초안에 <b>“해외거래소 경유 우회·수수료 절감 체인 이동 가능성 — 앞단 해외거래소 입출금 내역(CSV) 및 트래블룰 매칭 추가 징구 필요”</b>를 자동 반영합니다. 참고로 <code>polygon-rpc.com</code>은 2026-12-21 실측 기준 HTTP 401(API key disabled)을 반환하고 PublicNode는 archive 조회를 403으로 거절해, Polygon은 dRPC · 1RPC 공개 RPC로 자동 대체합니다.</li>
+          <li><b>거래소 핫월렛 라벨 (추정)</b> — Etherscan 공개 라벨(eth-labels · evm-labels) · Arkham · 거래소 Proof of Reserves · Tronscan 공개 태그 등 공개 자료로 알려진 <b>Binance · Bybit · Gate.io · OKX · Upbit · Bithumb</b> 주요 핫월렛 주소(EVM 공용 + TRON)를 내장 라벨로 대조해, From/To 주소가 매칭되면 <b>Bybit 핫월렛 (추정)</b> · <b>Binance 핫월렛 (추정)</b> · <b>Gate.io 핫월렛 (추정)</b> 등으로 표시합니다(공개 라벨 기반 추정이며 소유권 증빙이 아닙니다). 라벨 DB에 없는 주소는 과장하지 않고 <b>미라벨 지갑 — 거래소 입출금 내역서로 확인 필요</b>로 구분합니다. 거래소 내부 UID 이체(내부 장부 이동)는 온체인에 남지 않으므로 거래소 입출금 내역서(CSV) · 트래블룰 매칭으로만 확인할 수 있습니다.</li>
+          <li><b>오프라인 프리셋</b> — 발표장 네트워크가 차단되어도 시연할 수 있도록, 2026-12-21에 실제 메인넷 TX를 조회해 캡처한 스냅샷(5개 체인 + 브릿지 경유 1건 + <b>외부 Plasma USDT0 1건</b>)을 내장했습니다. 프리셋은 공개 API를 호출하지 않고 표시되며 화면에 ‘오프라인 스냅샷’이라고 명시됩니다.</li>
           <li><b>오류 시</b> — 조회 실패·네트워크 차단 시 가짜 데이터를 보여 주지 않고 오류 메시지와 재시도 버튼을 띄웁니다.</li>
           <li><b>ECDSA 지갑 소유 증명 (Ch.15·19)</b> — 체인과 무관하게, <b>검증 대상 지갑 주소</b>(Ethereum · Kaia 등 EVM 0x… 또는 TRON T…)가 일회용 챌린지 문구에 서명했다는 사실을 secp256k1 ECDSA 서명에서 공개키(주소)를 복원해 확인합니다. 개인키는 요구·저장하지 않으며, 서명값과 원문·공개 주소만으로 계산합니다. ①·② 시연 버튼은 자금이 없는 <b>공개 테스트 벡터 키</b>로 그 자리에서 서명해 검증 흐름을 보여 줍니다. ③ 지갑 연결 버튼은 <b>Trust Wallet</b>(<code>window.trustwallet</code>·<code>isTrust</code>)과 <b>MetaMask</b> 확장을 자동 감지해 연결된 지갑 이름(<b>Trust Wallet</b> / <b>MetaMask</b> / Web3 지갑)을 검증 방법 라벨과 토스트에 표시합니다. 확장이 감지되지 않으면 ‘서명값 직접 입력’에서 Trust Wallet 앱으로 서명한 값을 붙여넣어 검증할 수 있습니다.</li>
           <li><b>SHA-256 감사 증적 (Ch.8)</b> — 온체인 TXID 요약(leaf 1)과 ECDSA 검증 결과(leaf 2)를 <code>crypto.subtle.digest('SHA-256')</code>로 해시하고 둘을 묶은 머클 루트를 표시합니다. 조회·검증 상태가 바뀌면 해시도 바뀌므로 화면 캡처·기록 위조를 탐지할 수 있습니다.</li>
@@ -1681,6 +1708,92 @@ lockFrom(2);
   var KAIA_USDT = '0xd077a400968890eacc75cdc901f0356c943e4fdb';
   var APTOS_USDT = '0x357b0b74bc833e95a115ad22604854d6b0fca151cecd94111770e5d6ffc9dc2b';
 
+  /* =====================================================================
+     외부 EVM 네트워크 (국내 원화거래소 미지원) — 공개 JSON-RPC
+     · 2026-12-21 CORS 프리플라이트 실측 검증 · API Key 없음
+     · Plasma(9745) · Arbitrum · BSC · Polygon · Optimism · Base · Avalanche C-Chain
+     · Polygon: polygon-rpc.com(브리프 지정)은 2026-12-21 실측 HTTP 401 'API key disabled',
+       PublicNode는 archive 조회 403 → dRPC · 1RPC 공개 RPC로 자동 대체
+     ===================================================================== */
+  var EXT_WARN_PHRASE = '해외거래소 경유 우회·수수료 절감 체인 이동 가능성 — 앞단 해외거래소 입출금 내역(CSV) 및 트래블룰 매칭 추가 징구 필요';
+  var EXT_CHAINS = [
+    {
+      id: 'PLASMA', name: 'Plasma', chainId: 9745, nativeSymbol: 'XPL',
+      rpcs: ['https://rpc.plasma.to'],
+      explorerTx: 'https://plasmascan.to/tx/',
+      rpcNote: '체인 ID 9745 · USDT0 6 decimals · 가스 토큰 XPL',
+      tokens: {
+        '0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb': { symbol: 'USDT0', name: 'USDT0 (Tether USD · Plasma)', decimals: 6, usdPeg: 1 }
+      }
+    },
+    {
+      id: 'ARBITRUM', name: 'Arbitrum', chainId: 42161, nativeSymbol: 'ETH',
+      rpcs: ['https://arb1.arbitrum.io/rpc'],
+      explorerTx: 'https://arbiscan.io/tx/',
+      tokens: {
+        '0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9': { symbol: 'USDT', name: 'USDT0 (Tether USD · Arbitrum)', decimals: 6, usdPeg: 1 },
+        '0xaf88d065e77c8cc2239327c5edb3a432268e5831': { symbol: 'USDC', name: 'USD Coin · Arbitrum', decimals: 6, usdPeg: 1 },
+        '0x82af49447d8a07e3bd95bd0d56f35241523fbab1': { symbol: 'WETH', name: 'Wrapped ETH · Arbitrum', decimals: 18, usdPeg: null }
+      }
+    },
+    {
+      id: 'BSC', name: 'BSC', chainId: 56, nativeSymbol: 'BNB',
+      rpcs: ['https://bsc-dataseed.binance.org'],
+      explorerTx: 'https://bscscan.com/tx/',
+      tokens: {
+        '0x55d398326f99059ff775485246999027b3197955': { symbol: 'USDT', name: 'BSC-USD (Binance-Peg USDT)', decimals: 18, usdPeg: 1 },
+        '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d': { symbol: 'USDC', name: 'Binance-Peg USDC', decimals: 18, usdPeg: 1 },
+        '0xe9e7cea3dedca5984780bafc599bd69add087d56': { symbol: 'BUSD', name: 'Binance-Peg BUSD', decimals: 18, usdPeg: 1 },
+        '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c': { symbol: 'WBNB', name: 'Wrapped BNB', decimals: 18, usdPeg: null }
+      }
+    },
+    {
+      id: 'POLYGON', name: 'Polygon', chainId: 137, nativeSymbol: 'POL',
+      rpcs: ['https://polygon.drpc.org', 'https://1rpc.io/matic'],
+      explorerTx: 'https://polygonscan.com/tx/',
+      rpcNote: 'polygon-rpc.com 401(API key disabled) · PublicNode archive 403 → dRPC · 1RPC 자동 대체',
+      tokens: {
+        '0xc2132d05d31c914a87c6611c10748aeb04b58e8f': { symbol: 'USDT', name: 'USDT0 (Tether USD PoS · Polygon)', decimals: 6, usdPeg: 1 },
+        '0x3c499c542cef5e3811e1192ce70d8cc03d5c3359': { symbol: 'USDC', name: 'USD Coin · Polygon', decimals: 6, usdPeg: 1 },
+        '0x2791bca1f2de4661ed88a30c99a7a9449aa84174': { symbol: 'USDC.e', name: 'USD Coin (PoS) · Polygon', decimals: 6, usdPeg: 1 },
+        '0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270': { symbol: 'WPOL', name: 'Wrapped POL', decimals: 18, usdPeg: null }
+      }
+    },
+    {
+      id: 'OPTIMISM', name: 'Optimism', chainId: 10, nativeSymbol: 'ETH',
+      rpcs: ['https://mainnet.optimism.io'],
+      explorerTx: 'https://optimistic.etherscan.io/tx/',
+      tokens: {
+        '0x94b008aa00579c1307b0ef2c499ad98a8ce58e58': { symbol: 'USDT', name: 'Tether USD · Optimism', decimals: 6, usdPeg: 1 },
+        '0x0b2c639c533813f4aa9d7837caf62653d097ff85': { symbol: 'USDC', name: 'USD Coin · Optimism', decimals: 6, usdPeg: 1 },
+        '0x4200000000000000000000000000000000000042': { symbol: 'OP', name: 'Optimism', decimals: 18, usdPeg: null }
+      }
+    },
+    {
+      id: 'BASE', name: 'Base', chainId: 8453, nativeSymbol: 'ETH',
+      rpcs: ['https://mainnet.base.org'],
+      explorerTx: 'https://basescan.org/tx/',
+      tokens: {
+        '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913': { symbol: 'USDC', name: 'USD Coin · Base', decimals: 6, usdPeg: 1 },
+        '0xfde4c96c8593536e31f229ea8f37b2ada2699bb2': { symbol: 'USDT', name: 'Tether USD · Base', decimals: 6, usdPeg: 1 },
+        '0x4200000000000000000000000000000000000006': { symbol: 'WETH', name: 'Wrapped ETH · Base', decimals: 18, usdPeg: null }
+      }
+    },
+    {
+      id: 'AVALANCHE', name: 'Avalanche C-Chain', chainId: 43114, nativeSymbol: 'AVAX',
+      rpcs: ['https://api.avax.network/ext/bc/C/rpc'],
+      explorerTx: 'https://snowtrace.io/tx/',
+      tokens: {
+        '0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7': { symbol: 'USDT', name: 'Tether USD · Avalanche', decimals: 6, usdPeg: 1 },
+        '0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e': { symbol: 'USDC', name: 'USD Coin · Avalanche', decimals: 6, usdPeg: 1 },
+        '0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7': { symbol: 'WAVAX', name: 'Wrapped AVAX', decimals: 18, usdPeg: null },
+        '0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab': { symbol: 'WETH.e', name: 'Wrapped ETH · Avalanche', decimals: 18, usdPeg: null }
+      }
+    }
+  ];
+  var EXT_BY_ID = {};
+  EXT_CHAINS.forEach(function(c){ c._meta = {}; EXT_BY_ID[c.id] = c; });
+
   /* 메인넷 샘플 TXID (실 조회) — 검증 시점 2026-12-21 (Kaia·Aptos·브릿지 추가) */
   var SAMPLES = {
     BTC:  { chain: 'BTC',  txid: '23e8969beb0a42091b7de2138000e3964b2663607de0a30c11e6ab2f3001bcc3' },
@@ -1688,7 +1801,9 @@ lockFrom(2);
     TRON: { chain: 'TRON', txid: '3ea628b5866fcdcf710398a8856a0895a3b96e208928389491f941fae5ad61bb' },
     KAIA: { chain: 'KAIA', txid: '0x4a2712926200f1e3b10a3495ff66caab371140d35bf4780ad844748cf173bef3' },
     APTOS:{ chain: 'APTOS', txid: '0x08ce18167a5f7e6d9205d510511453829dfed13f05458cab5b61743b0522b86a' },
-    ETH_BRIDGE: { chain: 'ETH', txid: '0xeaaa3aed77906c07f19178c41308d325645057410c30e22afd940212a2d23e58' }
+    ETH_BRIDGE: { chain: 'ETH', txid: '0xeaaa3aed77906c07f19178c41308d325645057410c30e22afd940212a2d23e58' },
+    PLASMA: { chain: 'PLASMA', txid: '0xfc9c9b084d78179cdbe5ccba29fb0e0c823935e60766bb07f9086ba03771fcea' },
+    ETH_BYBIT: { chain: 'ETH', txid: '0x1fe23e7a2023aa5ce4371bf18473008f9f465a5bcd38dec63a87c061f9f255da' }
   };
 
   /* 내장 라벨 — 공개된 컨트랙트·거래소 라벨(참고용, 소유권 증빙 아님) */
@@ -1697,10 +1812,10 @@ lockFrom(2);
     '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48': { label: 'USD Coin (USDC) 컨트랙트', kind: 'contract' },
     '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2': { label: 'Wrapped ETH (WETH) 컨트랙트', kind: 'contract' },
     '0x6b175474e89094c44da98b954eedeac495271d0f': { label: 'Dai Stablecoin (DAI) 컨트랙트', kind: 'contract' },
-    '0x28c6c06298d514db089934071355e5743bf21d60': { label: 'Binance 14 (거래소 핫월렛 · 공개 라벨)', kind: 'exchange' },
-    '0x21a31ee1afc51d94c2efccaa2092ad1028285549': { label: 'Binance 15 (거래소 핫월렛 · 공개 라벨)', kind: 'exchange' },
-    '0xdfd5293d8e347dfe59e90efd55b2956a1343963d': { label: 'Binance 16 (거래소 핫월렛 · 공개 라벨)', kind: 'exchange' },
-    '0x56eddb7aa87536c09ccc2793473599fd21a8b17f': { label: 'Binance 17 (거래소 핫월렛 · 공개 라벨)', kind: 'exchange' },
+    '0x28c6c06298d514db089934071355e5743bf21d60': { label: 'Binance 핫월렛 (추정)', kind: 'exchange', tag: 'Binance 14', exchange: 'Binance' },
+    '0x21a31ee1afc51d94c2efccaa2092ad1028285549': { label: 'Binance 핫월렛 (추정)', kind: 'exchange', tag: 'Binance 15', exchange: 'Binance' },
+    '0xdfd5293d8e347dfe59e90efd55b2956a1343963d': { label: 'Binance 핫월렛 (추정)', kind: 'exchange', tag: 'Binance 16', exchange: 'Binance' },
+    '0x56eddb7aa87536c09ccc2793473599fd21a8b17f': { label: 'Binance 핫월렛 (추정)', kind: 'exchange', tag: 'Binance 17', exchange: 'Binance' },
     '0x0000000000000000000000000000000000000000': { label: '제로 주소 (소각)', kind: 'burn' }
   };
   var TRON_BUILTIN = {
@@ -1719,6 +1834,202 @@ lockFrom(2);
     '0x357b0b74bc833e95a115ad22604854d6b0fca151cecd94111770e5d6ffc9dc2b': { label: 'Tether USD (USDT · Aptos Fungible Asset)', kind: 'contract' },
     '0xa': { label: 'Aptos Coin (APT)', kind: 'native' }
   };
+
+  /* =====================================================================
+     거래소 핫월렛 공개 라벨 DB (추정)
+     · 출처: Etherscan 공개 라벨(eth-labels/evm-labels) · Arkham · Bybit Proof of Reserves · Tronscan 공개 태그 등
+     · 공개 라벨 기반 '추정'이며 소유권 증빙이 아니다. 라벨이 없으면 '미라벨 지갑'으로 정직하게 구분한다.
+     · Binance · Bybit · Gate.io · OKX · Upbit · Bithumb
+     ===================================================================== */
+  var EXCHANGE_EVM_RAW = {
+    /* Binance */
+    '0x3f5ce5fbfe3e9af3971dd833d26ba9b5c936f0be': ['Binance', 'Binance'],
+    '0x85b931a32a0725be14285b66f1a22178c672d69b': ['Binance', 'Binance 10'],
+    '0x708396f17127c42383e3b9014072679b2f60b82f': ['Binance', 'Binance 11'],
+    '0xe0f0cfde7ee664943906f17f7f14342e76a5cec7': ['Binance', 'Binance 12'],
+    '0x8f22f2063d253846b53609231ed80fa571bc0c8f': ['Binance', 'Binance 13'],
+    '0x28c6c06298d514db089934071355e5743bf21d60': ['Binance', 'Binance 14'],
+    '0x21a31ee1afc51d94c2efccaa2092ad1028285549': ['Binance', 'Binance 15'],
+    '0xdfd5293d8e347dfe59e90efd55b2956a1343963d': ['Binance', 'Binance 16'],
+    '0x56eddb7aa87536c09ccc2793473599fd21a8b17f': ['Binance', 'Binance 17'],
+    '0x9696f59e4d72e237be84ffd425dcad154bf96976': ['Binance', 'Binance 18'],
+    '0x4d9ff50ef4da947364bb9650892b2554e7be5e2b': ['Binance', 'Binance 19'],
+    '0xd551234ae421e3bcba99a0da6d736074f22192ff': ['Binance', 'Binance 2'],
+    '0x4976a4a02f38326660d17bf34b431dc6e2eb2327': ['Binance', 'Binance 20'],
+    '0xd88b55467f58af508dbfdc597e8ebd2ad2de49b3': ['Binance', 'Binance 21'],
+    '0x7dfe9a368b6cf0c0309b763bb8d16da326e8f46e': ['Binance', 'Binance 22'],
+    '0x345d8e3a1f62ee6b1d483890976fd66168e390f2': ['Binance', 'Binance 23'],
+    '0xc3c8e0a39769e2308869f7461364ca48155d1d9e': ['Binance', 'Binance 24'],
+    '0x2e581a5ae722207aa59acd3939771e7c7052dd3d': ['Binance', 'Binance 25'],
+    '0x44592b81c05b4c35efb8424eb9d62538b949ebbf': ['Binance', 'Binance 26'],
+    '0xd5fd1bc99d5801278345e9d29be2225d06c26e93': ['Binance', 'Binance 27'],
+    '0x06a0048079ec6571cd1b537418869cde6191d42d': ['Binance', 'Binance 29'],
+    '0x564286362092d8e7936f0549571a803b203aaced': ['Binance', 'Binance 3'],
+    '0x892e9e24aea3f27f4c6e9360e312cce93cc98ebe': ['Binance', 'Binance 30'],
+    '0x00799bbc833d5b168f0410312d2a8fd9e0e3079c': ['Binance', 'Binance 31'],
+    '0x141fef8cd8397a390afe94846c8bd6f4ab981c48': ['Binance', 'Binance 32'],
+    '0x50d669f43b484166680ecc3670e4766cdb0945ce': ['Binance', 'Binance 33'],
+    '0x2f7e209e0f5f645c7612d7610193fe268f118b28': ['Binance', 'Binance 34'],
+    '0x0681d8db095565fe8a346fa0277bffde9c0edbbf': ['Binance', 'Binance 4'],
+    '0xfe9e8709d3215310075d67e3ed32a380ccf451c8': ['Binance', 'Binance 5'],
+    '0x4e9ce36e442e55ecd9025b9a6e0d88485d628a67': ['Binance', 'Binance 6'],
+    '0xbe0eb53f46cd790cd13851d5eff43d12404d33e8': ['Binance', 'Binance 7'],
+    '0xf977814e90da44bfa03b6295a0616a897441acec': ['Binance', 'Binance 8'],
+    '0x001866ae5b3de6caa5a51543fd9fb64f524f5478': ['Binance', 'Binance 9'],
+    '0x8894e0a0c962cb723c1976a4421c95949be2d4e3': ['Binance', 'Binance Hot Wallet 6 (BSC)'],
+    '0xab83d182f3485cf1d6ccdd34c7cfef95b4c08da4': ['Binance', 'Binance JEX'],
+
+    /* Bithumb */
+    '0x88d34944cf554e9cccf4a24292d891f620e9c94f': ['Bithumb', 'Bithumb 1'],
+    '0x186549a4ae594fc1f70ba4cffdac714b405be3f9': ['Bithumb', 'Bithumb 10'],
+    '0xd273bd546b11bd60214a2f9d71f22a088aafe31b': ['Bithumb', 'Bithumb 11'],
+    '0x558553d54183a8542f7832742e7b4ba9c33aa1e6': ['Bithumb', 'Bithumb 12'],
+    '0x6fc48de8f167456b7aa27dd4ecfabba329ea623d': ['Bithumb', 'Bithumb 13'],
+    '0xe0ed2f99b647c5dd21f946e5211e6241c44b045d': ['Bithumb', 'Bithumb 14'],
+    '0xe0f8c36af7ce0c4076e6db0ed5452eddadc2c61d': ['Bithumb', 'Bithumb 15'],
+    '0x1e72e2a0665cd5db0b59397d242633b6e9834506': ['Bithumb', 'Bithumb 16'],
+    '0x0c4ed2551f687d785866ebe7ed73bc2f4dd7c88e': ['Bithumb', 'Bithumb 17'],
+    '0x27fe65c7890841ff9943208516f66fe244a8a3eb': ['Bithumb', 'Bithumb 18'],
+    '0xc0140cfc3988101a7c1ac769af92fb1ffca80f58': ['Bithumb', 'Bithumb 19'],
+    '0x3052cd6bf951449a984fe4b5a38b46aef9455c8e': ['Bithumb', 'Bithumb 2'],
+    '0xf6a1875f0b6d16d2979add2447bfc18444851d38': ['Bithumb', 'Bithumb 20'],
+    '0x8fecfef12757cad3327ead1746bc63db3f08b33e': ['Bithumb', 'Bithumb 21'],
+    '0x1d7531339edb15f1d36020e515f63363c5d63abf': ['Bithumb', 'Bithumb 22'],
+    '0x6916e682263df22c0a002950813bb7712d4fd441': ['Bithumb', 'Bithumb 23'],
+    '0xa69b1b13b1730663044296680fabf989665c6b79': ['Bithumb', 'Bithumb 24'],
+    '0x9866c076afb78effd0a672bf67de4f491cbbb505': ['Bithumb', 'Bithumb 25'],
+    '0x24d114a75f70ff98eb29739a4503955462b36470': ['Bithumb', 'Bithumb 26'],
+    '0xc83f43f27c210cb2a949bc2b3e4643be61c08c02': ['Bithumb', 'Bithumb 27'],
+    '0x2140efd7ba31169c69dfff6cdc66c542f0211825': ['Bithumb', 'Bithumb 3'],
+    '0xa0ff1e0f30b5dda2dc01e7e828290bc72b71e57d': ['Bithumb', 'Bithumb 4'],
+    '0xc1da8f69e4881efe341600620268934ef01a3e63': ['Bithumb', 'Bithumb 5'],
+    '0xb4460b75254ce0563bb68ec219208344c7ea838c': ['Bithumb', 'Bithumb 6'],
+    '0x15878e87c685f866edfaf454be6dc06fa517b35b': ['Bithumb', 'Bithumb 7'],
+    '0x31d03f07178bcd74f9099afebd23b0ae30184ab5': ['Bithumb', 'Bithumb 8'],
+    '0xed48dc0628789c2956b1e41726d062a86ec45bff': ['Bithumb', 'Bithumb 9'],
+
+    /* Bybit */
+    '0x1c3944173abee256456b1498299fc501ad5bbd6f': ['Bybit', 'Bybit 10 (eth-labels)'],
+    '0x4ce053dfe58541e08f149c1050eb3df09d7a40bc': ['Bybit', 'Bybit 5 (eth-labels)'],
+    '0x3ddb5d1247adc837cec3ba81edc923a4a230aa8f': ['Bybit', 'Bybit 8 (eth-labels)'],
+    '0x88a1493366d48225fc3cefbdae9ebb23e323ade3': ['Bybit', 'Bybit Cold Wallet (Arkham·PoR)'],
+    '0x1db92e2eebc8e0c075a02bea49a2935bcd2dfcf4': ['Bybit', 'Bybit Wallet (Bybit 공개 안내)'],
+    '0xa7a93fd0a276fc1c0197a5b5623ed117786eed06': ['Bybit', 'Bybit Wallet (Bybit 공개 안내)'],
+    '0xf89d7b9c864f589bbf53a82105107622b35eaa40': ['Bybit', 'Bybit: Hot Wallet (Etherscan·PoR)'],
+    '0xee5b5b923ffce93a870b3104b7ca09c3db80047a': ['Bybit', 'Bybit: Hot Wallet 4 (Etherscan·PoR)'],
+
+    /* Gate.io */
+    '0x0d0707963952f2fba59dd06f2b425ace40b492fe': ['Gate.io', 'Gate.io'],
+    '0x7793cd85c11a924478d358d49b05b37e91b5810f': ['Gate.io', 'Gate.io 2'],
+    '0x1c4b70a3968436b9a0a9cf5205c787eb81bb558c': ['Gate.io', 'Gate.io 3'],
+    '0x234ee9e35f8e9749a002fc42970d570db716453b': ['Gate.io', 'Gate.io 4'],
+    '0xc882b111a75c0c657fc507c04fbfcd2cc984f071': ['Gate.io', 'Gate.io 5'],
+
+    /* OKX */
+    '0x6cc5f688a315f3dc28a7781717a9a798a59fda7b': ['OKX', 'OKEx'],
+    '0x236f9f97e0e62388479bf9e5ba4889e46b0273c3': ['OKX', 'OKEx 2'],
+    '0xa7efae728d2936e78bda97dc267687568dd593f3': ['OKX', 'OKEx 3'],
+    '0x2c8fbb630289363ac80705a1a61273f76fd5a161': ['OKX', 'OKEx 4'],
+    '0x59fae149a8f8ec74d5bc038f8b76d25b136b9573': ['OKX', 'OKEx 5'],
+    '0x98ec059dc3adfbdd63429454aeb0c990fba4a128': ['OKX', 'OKEx 6'],
+    '0x5041ed759dd4afc3a72b8192c143f72f4724081a': ['OKX', 'OKEx 7'],
+    '0xc5451b523d5fffe1351337a221688a62806ad91a': ['OKX', 'OKX 10'],
+    '0x42436286a9c8d63aafc2eebbca193064d68068f2': ['OKX', 'OKX 11'],
+    '0x69a722f0b5da3af02b4a205d6f0c285f4ed8f396': ['OKX', 'OKX 12'],
+    '0xc708a1c712ba26dc618f972ad7a187f76c8596fd': ['OKX', 'OKX 13'],
+    '0x6fb624b48d9299674022a23d92515e76ba880113': ['OKX', 'OKX 14'],
+    '0xf59869753f41db720127ceb8dbb8afaf89030de4': ['OKX', 'OKX 15'],
+    '0x65a0947ba5175359bb457d3b34491edf4cbf7997': ['OKX', 'OKX 16'],
+    '0x4d19c0a5357bc48be0017095d3c871d9afc3f21d': ['OKX', 'OKX 17'],
+    '0x5c52cc7c96bde8594e5b77d5b76d042cb5fae5f2': ['OKX', 'OKX 18'],
+    '0xe9172daf64b05b26eb18f07ac8d6d723acb48f99': ['OKX', 'OKX 19'],
+    '0x7eb6c83ab7d8d9b8618c0ed973cbef71d1921ef2': ['OKX', 'OKX 20'],
+    '0xbda23b750dd04f792ad365b5f2a6f1d8593796f2': ['OKX', 'OKX 21'],
+    '0x276cdba3a39abf9cedba0f1948312c0681e6d5fd': ['OKX', 'OKX 22'],
+    '0x3d55ccb2a943d88d39dd2e62daf767c69fd0179f': ['OKX', 'OKX 23'],
+    '0xbf94f0ac752c739f623c463b5210a7fb2cbb420b': ['OKX', 'OKX 24'],
+    '0xf7858da8a6617f7c6d0ff2bcafdb6d2eedf64840': ['OKX', 'OKX 25'],
+    '0x68841a1806ff291314946eebd0cda8b348e73d6d': ['OKX', 'OKX 26'],
+    '0xd7efcbb86efdd9e8de014dafa5944aae36e817e4': ['OKX', 'OKX 27'],
+    '0xcba38020cd7b6f51df6afaf507685add148f6ab6': ['OKX', 'OKX 8'],
+    '0x461249076b88189f8ac9418de28b365859e46bfd': ['OKX', 'OKX 9'],
+
+    /* Upbit */
+    '0x390de26d772d2e2005c6d1d24afc902bae37a4bb': ['Upbit', 'Upbit'],
+    '0x4bc7c6ce8ea48a7d597714ce8ec466936612c60f': ['Upbit', 'Upbit 10'],
+    '0x00028f59e485a665cb4263c231eb4b7e8a2021a7': ['Upbit', 'Upbit 11'],
+    '0xcb1ee1888b2045f4b79eb777243e76f5fefe2bc3': ['Upbit', 'Upbit 12'],
+    '0xa3670e11a2f3784558632a4c30ddcfc4b74301b3': ['Upbit', 'Upbit 13'],
+    '0xba826fec90cefdf6706858e5fbafcb27a290fbe0': ['Upbit', 'Upbit 2'],
+    '0x5e032243d507c743b061ef021e2ec7fcc6d3ab89': ['Upbit', 'Upbit 3'],
+    '0x99ddedb236f545061cb0481909428905be9c47e1': ['Upbit', 'Upbit 4'],
+    '0x4e8eddc514dc4ffbda51db5be0d3e8d82ee4871e': ['Upbit', 'Upbit 5'],
+    '0x015f46294fd72f5448eb602ef8a252574bd9cbcd': ['Upbit', 'Upbit 6'],
+    '0x8913f85a2ae4ba3bf76d2a2a0418f391f2cc1519': ['Upbit', 'Upbit 7'],
+    '0x19d39241e02d612264b9090b74e14acdfb54b8f8': ['Upbit', 'Upbit 8'],
+    '0x32e1931b8c180050a6ed597046502ba50f17ba4d': ['Upbit', 'Upbit 9']
+  };
+  var EXCHANGE_EVM_LABELS = {};
+  Object.keys(EXCHANGE_EVM_RAW).forEach(function(k){
+    var v = EXCHANGE_EVM_RAW[k];
+    EXCHANGE_EVM_LABELS[k] = { label: v[0] + ' 핫월렛 (추정)', kind: 'exchange', tag: v[1], exchange: v[0] };
+  });
+  /* TRON 거래소 핫월렛 (TronScan 공개 태그 · Bybit PoR · 공개 라벨) */
+  var TRON_EXCHANGE_RAW = {
+    /* Upbit */
+    'TASUAUKXCqvwYjesEWv22pFjRsCeF4NKot': ['Upbit', 'Upbit Exchange Hot Wallet'],
+    'TA9FnQrLGdgLW6cwBKue9DyqSBz1UNzUMR': ['Upbit', 'Upbit 1'],
+    'TKzjgap1y7MmSYnRgn9witmbR2MSg3VXz4': ['Upbit', 'Upbit'],
+
+    /* Bithumb */
+    'TP1V18T1UvFMA2RtFzLfa6n4BGkygHtWHZ': ['Bithumb', 'Bithumb Exchange Hot Wallet'],
+
+    /* Binance */
+    'TAUN6FwrnwwmaEqYcckffC7wYmbaS6cBiX': ['Binance', 'Binance-Hot 1'],
+    'TV6MuMXfmLbBqPZvBHdwFsDnQeVfnmiuSi': ['Binance', 'Binance-Hot 2'],
+    'TYASr5UV6HEcXatwdFQfmLVUqQQQMUxHLS': ['Binance', 'Binance-Hot 3'],
+    'TNXoiAJ3dct8Fjg4M9fkLFh9S2v9TXc32G': ['Binance', 'Binance-Hot 4'],
+    'TAzsQ9Gx8eqFNFSKbeXrbi45CuVPHzA8wr': ['Binance', 'Binance-Hot 5'],
+    'TJDENsfBJs4RFETt1X1W8wMDc8M5XnJhCe': ['Binance', 'Binance-Hot 6'],
+    'TDqSquXBgUCLYvYC4XZgrprLK589dkhSCf': ['Binance', 'Binance-Hot 7'],
+    'TK4ykR48cQQoyFcZ5N4xZCbsBaHcg6n3gJ': ['Binance', 'Binance-Hot 8'],
+    'TJ5usJLLwjwn7Pw3TPbdzreG7dvgKzfQ5y': ['Binance', 'Binance-Hot 9'],
+    'TCLgK89AnXbC9rewvhNb9UgXCc2qJJpBXh': ['Binance', 'Binance-Hot 10'],
+    'TJqwA7SoZnERE4zW5uDEiPkbz4B66h9TFj': ['Binance', 'Binance-Hot 11'],
+
+    /* OKX */
+    'TM1zzNDZD2DPASbKcgdVoTYhfmYgtfwx9R': ['OKX', 'OKX: Hot Wallet'],
+    'TJbHp48Shg4tTD5x6fKkU7PodggL5mjcJP': ['OKX', 'OKX: Hot Wallet'],
+    'TSaRZDiBPD8Rd5vrvX8a4zgunHczM9mj8S': ['OKX', 'OKX: Hot Wallet'],
+    'TCz47XgC9TjCeF4UzfB6qZbM9LTF9s1tG7': ['OKX', 'OKX: Hot Wallet'],
+    'TWGZbjofbTLY3UCjCV4yiLkRg89zLqwRgi': ['OKX', 'OKX: Hot Wallet'],
+
+    /* Bybit */
+    'TAhUwQHXSpNMEuspLzrP8LakwKNQKNYTgh': ['Bybit', 'Bybit PoR (Tron)'],
+    'TAv8HvZLAyPC2PyLY61i1nvPKpJ2bDURxo': ['Bybit', 'Bybit PoR (Tron)'],
+    'TBTPEbJwwTfNMNN6j9UpDkoPeBhdDJhg4R': ['Bybit', 'Bybit PoR (Tron)'],
+    'TFAxireFhrca32XpKaTwABbrNyxSrM6twe': ['Bybit', 'Bybit PoR (Tron)'],
+    'TUCS5ToZvL23Q6kKtWUhAGgMfJBwPUZgfu': ['Bybit', 'Bybit'],
+    'TYgFxMvvu2VHFJnxQf8fh1qVAeMfXZJZ3K': ['Bybit', 'Bybit PoR (Tron)'],
+    'TRdfD4J3ddSMV5nu5hFDvwzQA4MLS3XdiV': ['Bybit', 'Bybit PoR (Tron)'],
+    'TB1cPNTPE2yKRbyd5C3hd9KMXgb8HqW1CM': ['Bybit', 'Bybit PoR (Tron)'],
+    'TB1WQmj63bHV9Qmuhp39WABzutphMAetSc': ['Bybit', 'Bybit PoR (Tron)'],
+
+    /* Gate.io */
+    'TCYpJ6MMzd9ytoUvD82HnS58iV75QimPh6': ['Gate.io', 'Gate (Tron)'],
+    'TCr9697xxWMbZznvpJh8uVQzAQR9cLXZm9': ['Gate.io', 'Gate (Tron)'],
+    'TDHkXgDHEiK5WhaKTccJenZKRyUMTxoREx': ['Gate.io', 'Gate (Tron)'],
+    'TDyR4wBeodpigiKmnwyBQC8UfsCH1T25XF': ['Gate.io', 'Gate (Tron)'],
+    'THhVZfr2Q4J3spWK84Je4ALiFyrnnSq6nN': ['Gate.io', 'Gate (Tron)'],
+    'TLsUUQZCkcrBRxEKqZbpekdq9LWfmnndPg': ['Gate.io', 'Gate (Tron)'],
+    'TUt2HuZFZvXAMmF9uh7BqujvMXsZ4F1pif': ['Gate.io', 'Gate (Tron)'],
+    'TYAavN2xCDro5Gdip8UU6W9oQmM43rNxzQ': ['Gate.io', 'Gate (Tron)'],
+    'TZJNuEg5VaYLR9kdQfjj7WE6jh4vt9JMp2': ['Gate.io', 'Gate (Tron)']
+  };
+  Object.keys(TRON_EXCHANGE_RAW).forEach(function(k){
+    var v = TRON_EXCHANGE_RAW[k];
+    TRON_BUILTIN[k] = { label: v[0] + ' 핫월렛 (추정)', kind: 'exchange', tag: v[1], exchange: v[0] };
+  });
 
   /* ---------------- formatting helpers ---------------- */
   function fmtTs(ms){
@@ -1957,17 +2268,22 @@ lockFrom(2);
      OFFLINE PRESETS — 오프라인·발표용 스냅샷 (2026-12-21 실제 메인넷 TX)
      ===================================================================== */
   /* 오프라인·발표용 프리셋 스냅샷 — 2026-12-21 실제 메인넷 TX 조회 결과 그대로 (합성 데이터 아님) */
-  var PRESETS = {"PRESET_BTC":{"chain":"BTC","txid":"23e8969beb0a42091b7de2138000e3964b2663607de0a30c11e6ab2f3001bcc3","txidShort":"23e8969beb…01bcc3","explorerUrl":"https://mempool.space/tx/23e8969beb0a42091b7de2138000e3964b2663607de0a30c11e6ab2f3001bcc3","source":"mempool.space","sourceShort":"mempool.space","sourceNote":"","confirmed":true,"success":true,"blockHeight":980788,"timestamp":1797677666000,"confirmations":219,"fee":5.265e-05,"feeSymbol":"BTC","feeUsd":2.4168456,"nativeValue":2.26237417,"nativeSymbol":"BTC","nativeUsd":103852.02389968,"amountMain":"2.26237417 BTC","amountUsd":103852.02389968,"tokenSymbols":["BTC"],"inputs":[{"addr":"3HYjQZaytMNixSZwU6Dkd7QBQhs2yFcp3E","label":null,"labelKind":null,"amount":2.26242682,"symbol":"BTC","count":3,"usd":103854.44074528}],"outputs":[{"addr":"17syxtSp9gyE9V792cEPkZL4PTfzd8wD63","label":null,"labelKind":null,"amount":1.68281612,"symbol":"BTC","type":"p2pkh","idx":0,"sameAsInput":false,"usd":77247.99117248},{"addr":"3HYjQZaytMNixSZwU6Dkd7QBQhs2yFcp3E","label":null,"labelKind":null,"amount":0.57955805,"symbol":"BTC","type":"p2sh","idx":1,"sameAsInput":true,"usd":26604.032727200003}],"hop2":[{"addr":"18F838WD5oMiH5Rg7YWA1KMXwDUDSNq9R8","amount":80.09994004,"symbol":"BTC","txid":"b5e5f9076710c3f75d603164c1d669bc6a505f4de7d13c7872c283ad0b28ff64","viaAddrs":["3HYjQZaytMNixSZwU6Dkd7QBQhs2yFcp3E"]},{"addr":"3HYjQZaytMNixSZwU6Dkd7QBQhs2yFcp3E","amount":0.27515202,"symbol":"BTC","txid":"4a67a0ace3f09112579f1a04132564e9a3ed8e7ce68e2705d6ace4a737b99b16","viaAddrs":["3HYjQZaytMNixSZwU6Dkd7QBQhs2yFcp3E"]}],"hopNote":"","rawInCount":3,"rawOutCount":2,"txCall":"","contractLabel":"","riskFlag":null,"riskNote":"","priceRef":45904},"PRESET_ETH":{"chain":"ETH","txid":"0xe6d8a20886e5413e2f9c606194428278a65ab4c5220427a2e24071f963dbfc6a","txidShort":"0xe6d8a208…dbfc6a","explorerUrl":"https://etherscan.io/tx/0xe6d8a20886e5413e2f9c606194428278a65ab4c5220427a2e24071f963dbfc6a","from":"0x037741ef196087b26abfb173b64d05df23fadc72","to":"0xdac17f958d2ee523a2206206994597c13d831ec7","nativeSymbol":"ETH","nativeValue":0,"nativeUsd":null,"ethUsd":1507.45,"transfers":[{"from":"0x037741ef196087b26abfb173b64d05df23fadc72","to":"0xf78b2eda7c1e20ff9906b31fe3612195bce9d6ce","amount":556018.471874,"decimals":6,"symbol":"USDT","name":"Tether USD","contract":"0xdac17f958d2ee523a2206206994597c13d831ec7","usd":555577.6528807773}],"fee":4.8314718107489e-05,"feeSymbol":"ETH","feeUsd":0.0728320218111343,"confirmed":true,"success":true,"blockHeight":26664077,"timestamp":1797679295000,"confirmations":11778,"txCall":"transfer(address,uint256)","selector":"0xa9059cbb","contractLabel":"Tether USD (USDT) 컨트랙트","riskFlag":null,"riskNote":"","source":"Ethplorer","sourceShort":"Ethplorer","inputs":[{"addr":"0x037741ef196087b26abfb173b64d05df23fadc72","label":null,"labelKind":null,"symbol":"USDT","amount":556018.471874,"usd":555577.6528807773,"hasUsd":true,"count":1}],"outputs":[{"addr":"0xf78b2eda7c1e20ff9906b31fe3612195bce9d6ce","label":null,"labelKind":null,"symbol":"USDT","amount":556018.471874,"usd":555577.6528807773,"hasUsd":true,"count":1}],"tokenSymbols":["USDT"],"amountMain":"556,018.47 USDT","amountUsd":555577.6528807773,"rawInCount":1,"rawOutCount":1,"bridge":{"detected":false,"reasons":[],"names":[],"bridges":[]}},"PRESET_TRON":{"chain":"TRON","txid":"3ea628b5866fcdcf710398a8856a0895a3b96e208928389491f941fae5ad61bb","txidShort":"3ea628b586…ad61bb","explorerUrl":"https://tronscan.org/#/transaction/3ea628b5866fcdcf710398a8856a0895a3b96e208928389491f941fae5ad61bb","source":"Tronscan","sourceShort":"Tronscan","sourceNote":"","from":"TXHhN37vaERsW1QY862MLtk5Tb1JHNNnmr","to":"TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t","nativeSymbol":"TRX","nativeValue":0,"nativeUsd":null,"transfers":[{"from":"TXHhN37vaERsW1QY862MLtk5Tb1JHNNnmr","to":"TYR4w7SWcaWCHHoTvvR5aVWh6y7pa6wgdK","amount":1287021,"decimals":6,"symbol":"USDT","name":"Tether USD","contract":"TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t","usd":1286034.1534385334}],"fee":0.345,"feeSymbol":"TRX","feeUsd":null,"confirmed":true,"success":true,"blockHeight":89001483,"timestamp":1797679305000,"confirmations":47266,"txCall":"transfer(address _to,uint256 _value)","contractLabel":"USDT Token","riskFlag":false,"riskNote":"","inputs":[{"addr":"TXHhN37vaERsW1QY862MLtk5Tb1JHNNnmr","label":null,"labelKind":null,"symbol":"USDT","amount":1287021,"usd":1286034.1534385334,"hasUsd":true,"count":1}],"outputs":[{"addr":"TYR4w7SWcaWCHHoTvvR5aVWh6y7pa6wgdK","label":"VIR8 Hot Wallet 1","labelKind":"exchange","symbol":"USDT","amount":1287021,"usd":1286034.1534385334,"hasUsd":true,"count":1}],"tokenSymbols":["USDT"],"amountMain":"1,287,021 USDT","amountUsd":1286034.1534385334,"rawInCount":1,"rawOutCount":1,"bridge":{"detected":false,"reasons":[],"names":[],"bridges":[]}},"PRESET_KAIA":{"chain":"KAIA","txid":"0x4a2712926200f1e3b10a3495ff66caab371140d35bf4780ad844748cf173bef3","txidShort":"0x4a271292…73bef3","explorerUrl":"https://kaiascan.io/tx/0x4a2712926200f1e3b10a3495ff66caab371140d35bf4780ad844748cf173bef3","source":"Kaia RPC","sourceShort":"Kaia RPC","sourceNote":"public-en.node.kaia.io 공개 JSON-RPC","from":"0x166fd94982618ddda3c4dd85daff14528380f07c","to":"0xd077a400968890eacc75cdc901f0356c943e4fdb","nativeSymbol":"KAIA","nativeValue":0,"nativeUsd":null,"transfers":[{"from":"0x166fd94982618ddda3c4dd85daff14528380f07c","to":"0x1ddf1fa3c9baa4336cb40db849ac90ba69995f89","amount":400000,"decimals":6,"symbol":"USDT","name":"Tether USD (Kaia)","contract":"0xd077a400968890eacc75cdc901f0356c943e4fdb","usd":400000}],"tokenContracts":["0xd077a400968890eacc75cdc901f0356c943e4fdb"],"selector":"0xa9059cbb","fee":0.001225325,"feeSymbol":"KAIA","feeUsd":3.2215044081499995e-05,"confirmed":true,"success":true,"blockHeight":235559835,"timestamp":1797765782000,"confirmations":55363,"txCall":"transfer(address,uint256)","contractLabel":"Tether USD (USDT) 컨트랙트","riskFlag":null,"riskNote":"","inputs":[{"addr":"0x166fd94982618ddda3c4dd85daff14528380f07c","label":null,"labelKind":null,"symbol":"USDT","amount":400000,"usd":400000,"hasUsd":true,"count":1}],"outputs":[{"addr":"0x1ddf1fa3c9baa4336cb40db849ac90ba69995f89","label":null,"labelKind":null,"symbol":"USDT","amount":400000,"usd":400000,"hasUsd":true,"count":1}],"tokenSymbols":["USDT"],"amountMain":"400,000 USDT","amountUsd":400000,"rawInCount":1,"rawOutCount":1,"bridge":{"detected":false,"reasons":[],"names":[],"bridges":[]}},"PRESET_APTOS":{"chain":"APTOS","txid":"0x08ce18167a5f7e6d9205d510511453829dfed13f05458cab5b61743b0522b86a","txidShort":"0x08ce1816…22b86a","explorerUrl":"https://explorer.aptoslabs.com/txn/0x08ce18167a5f7e6d9205d510511453829dfed13f05458cab5b61743b0522b86a?network=mainnet","source":"Aptos Labs REST","sourceShort":"Aptos Labs REST","sourceNote":"","from":"0xabc1f0788277b325b8357068e7c75a4e6614ed2a42cb5e950cfac4ec3599bb04","to":"0x51c6abe562e755582d268340b2cf0e2d8895a155dc9b7a7fb5465000d62d770b","nativeSymbol":"APT","nativeValue":0,"nativeUsd":null,"transfers":[{"from":"0xabc1f0788277b325b8357068e7c75a4e6614ed2a42cb5e950cfac4ec3599bb04","to":"0x51c6abe562e755582d268340b2cf0e2d8895a155dc9b7a7fb5465000d62d770b","amount":1222400.14,"decimals":6,"symbol":"USDT","name":"Tether USD","contract":"0x357b0b74bc833e95a115ad22604854d6b0fca151cecd94111770e5d6ffc9dc2b","usd":1222400.14}],"tokenContracts":["0x357b0b74bc833e95a115ad22604854d6b0fca151cecd94111770e5d6ffc9dc2b"],"selector":"","fee":0.000165,"feeSymbol":"APT","feeUsd":5.8591995e-05,"confirmed":true,"success":true,"blockHeight":8589107895,"blockUnit":"버전","timestamp":1797817810338,"confirmations":null,"txCall":"0x1::primary_fungible_store::transfer","contractLabel":"Tether USD (USDT)","riskFlag":null,"riskNote":"","inputs":[{"addr":"0xabc1f0788277b325b8357068e7c75a4e6614ed2a42cb5e950cfac4ec3599bb04","label":null,"labelKind":null,"symbol":"USDT","amount":1222400.14,"usd":1222400.14,"hasUsd":true,"count":1}],"outputs":[{"addr":"0x51c6abe562e755582d268340b2cf0e2d8895a155dc9b7a7fb5465000d62d770b","label":null,"labelKind":null,"symbol":"USDT","amount":1222400.14,"usd":1222400.14,"hasUsd":true,"count":1}],"tokenSymbols":["USDT"],"amountMain":"1,222,400.14 USDT","amountUsd":1222400.14,"rawInCount":1,"rawOutCount":1,"bridge":{"detected":false,"reasons":[],"names":[],"bridges":[]}},"PRESET_BRIDGE":{"chain":"ETH","txid":"0xeaaa3aed77906c07f19178c41308d325645057410c30e22afd940212a2d23e58","txidShort":"0xeaaa3aed…d23e58","explorerUrl":"https://etherscan.io/tx/0xeaaa3aed77906c07f19178c41308d325645057410c30e22afd940212a2d23e58","from":"0xbbc2e8d0d555861d15e035253f98c8c89f7af87b","to":"0x5c7bcd6e7de5423a257d81b442095a1a6ced35c5","nativeSymbol":"ETH","nativeValue":0,"nativeUsd":null,"ethUsd":1507.45,"transfers":[{"from":"0xbbc2e8d0d555861d15e035253f98c8c89f7af87b","to":"0x5c7bcd6e7de5423a257d81b442095a1a6ced35c5","amount":99.53,"decimals":6,"symbol":"USDT","name":"Tether USD","contract":"0xdac17f958d2ee523a2206206994597c13d831ec7","usd":99.45109126474236}],"fee":9.08382734805e-06,"feeSymbol":"ETH","feeUsd":0.013693415535817974,"confirmed":true,"success":true,"blockHeight":26675808,"timestamp":1797820571000,"confirmations":47,"txCall":"0xad5425c6","selector":"0xad5425c6","contractLabel":"Tether USD (USDT) 컨트랙트","riskFlag":null,"riskNote":"","source":"Ethplorer","sourceShort":"Ethplorer","inputs":[{"addr":"0xbbc2e8d0d555861d15e035253f98c8c89f7af87b","label":null,"labelKind":null,"symbol":"USDT","amount":99.53,"usd":99.45109126474236,"hasUsd":true,"count":1}],"outputs":[{"addr":"0x5c7bcd6e7de5423a257d81b442095a1a6ced35c5","label":null,"labelKind":null,"symbol":"USDT","amount":99.53,"usd":99.45109126474236,"hasUsd":true,"count":1}],"tokenSymbols":["USDT"],"amountMain":"99.53 USDT","amountUsd":99.45109126474236,"rawInCount":1,"rawOutCount":1,"bridge":{"detected":true,"reasons":["브릿지 컨트랙트 감지: Across SpokePool · Across (0x5c7bcd6e…ed35c5 · 수신/호출)","브릿지 함수 패턴 감지: Across SpokePool · deposit (selector 0xad5425c6)"],"names":["Across SpokePool (Across)","Across SpokePool · deposit"],"bridges":["Across"]}}};
-
+  var PRESETS = {"PRESET_BTC":{"chain":"BTC","txid":"23e8969beb0a42091b7de2138000e3964b2663607de0a30c11e6ab2f3001bcc3","txidShort":"23e8969beb…01bcc3","explorerUrl":"https://mempool.space/tx/23e8969beb0a42091b7de2138000e3964b2663607de0a30c11e6ab2f3001bcc3","source":"mempool.space","sourceShort":"mempool.space","sourceNote":"","confirmed":true,"success":true,"blockHeight":980788,"timestamp":1797677666000,"confirmations":219,"fee":5.265e-05,"feeSymbol":"BTC","feeUsd":2.4168456,"nativeValue":2.26237417,"nativeSymbol":"BTC","nativeUsd":103852.02389968,"amountMain":"2.26237417 BTC","amountUsd":103852.02389968,"tokenSymbols":["BTC"],"inputs":[{"addr":"3HYjQZaytMNixSZwU6Dkd7QBQhs2yFcp3E","label":null,"labelKind":null,"amount":2.26242682,"symbol":"BTC","count":3,"usd":103854.44074528}],"outputs":[{"addr":"17syxtSp9gyE9V792cEPkZL4PTfzd8wD63","label":null,"labelKind":null,"amount":1.68281612,"symbol":"BTC","type":"p2pkh","idx":0,"sameAsInput":false,"usd":77247.99117248},{"addr":"3HYjQZaytMNixSZwU6Dkd7QBQhs2yFcp3E","label":null,"labelKind":null,"amount":0.57955805,"symbol":"BTC","type":"p2sh","idx":1,"sameAsInput":true,"usd":26604.032727200003}],"hop2":[{"addr":"18F838WD5oMiH5Rg7YWA1KMXwDUDSNq9R8","amount":80.09994004,"symbol":"BTC","txid":"b5e5f9076710c3f75d603164c1d669bc6a505f4de7d13c7872c283ad0b28ff64","viaAddrs":["3HYjQZaytMNixSZwU6Dkd7QBQhs2yFcp3E"]},{"addr":"3HYjQZaytMNixSZwU6Dkd7QBQhs2yFcp3E","amount":0.27515202,"symbol":"BTC","txid":"4a67a0ace3f09112579f1a04132564e9a3ed8e7ce68e2705d6ace4a737b99b16","viaAddrs":["3HYjQZaytMNixSZwU6Dkd7QBQhs2yFcp3E"]}],"hopNote":"","rawInCount":3,"rawOutCount":2,"txCall":"","contractLabel":"","riskFlag":null,"riskNote":"","priceRef":45904},"PRESET_ETH":{"chain":"ETH","txid":"0xe6d8a20886e5413e2f9c606194428278a65ab4c5220427a2e24071f963dbfc6a","txidShort":"0xe6d8a208…dbfc6a","explorerUrl":"https://etherscan.io/tx/0xe6d8a20886e5413e2f9c606194428278a65ab4c5220427a2e24071f963dbfc6a","from":"0x037741ef196087b26abfb173b64d05df23fadc72","to":"0xdac17f958d2ee523a2206206994597c13d831ec7","nativeSymbol":"ETH","nativeValue":0,"nativeUsd":null,"ethUsd":1507.45,"transfers":[{"from":"0x037741ef196087b26abfb173b64d05df23fadc72","to":"0xf78b2eda7c1e20ff9906b31fe3612195bce9d6ce","amount":556018.471874,"decimals":6,"symbol":"USDT","name":"Tether USD","contract":"0xdac17f958d2ee523a2206206994597c13d831ec7","usd":555577.6528807773}],"fee":4.8314718107489e-05,"feeSymbol":"ETH","feeUsd":0.0728320218111343,"confirmed":true,"success":true,"blockHeight":26664077,"timestamp":1797679295000,"confirmations":11778,"txCall":"transfer(address,uint256)","selector":"0xa9059cbb","contractLabel":"Tether USD (USDT) 컨트랙트","riskFlag":null,"riskNote":"","source":"Ethplorer","sourceShort":"Ethplorer","inputs":[{"addr":"0x037741ef196087b26abfb173b64d05df23fadc72","label":null,"labelKind":null,"symbol":"USDT","amount":556018.471874,"usd":555577.6528807773,"hasUsd":true,"count":1}],"outputs":[{"addr":"0xf78b2eda7c1e20ff9906b31fe3612195bce9d6ce","label":null,"labelKind":null,"symbol":"USDT","amount":556018.471874,"usd":555577.6528807773,"hasUsd":true,"count":1}],"tokenSymbols":["USDT"],"amountMain":"556,018.47 USDT","amountUsd":555577.6528807773,"rawInCount":1,"rawOutCount":1,"bridge":{"detected":false,"reasons":[],"names":[],"bridges":[]}},"PRESET_TRON":{"chain":"TRON","txid":"3ea628b5866fcdcf710398a8856a0895a3b96e208928389491f941fae5ad61bb","txidShort":"3ea628b586…ad61bb","explorerUrl":"https://tronscan.org/#/transaction/3ea628b5866fcdcf710398a8856a0895a3b96e208928389491f941fae5ad61bb","source":"Tronscan","sourceShort":"Tronscan","sourceNote":"","from":"TXHhN37vaERsW1QY862MLtk5Tb1JHNNnmr","to":"TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t","nativeSymbol":"TRX","nativeValue":0,"nativeUsd":null,"transfers":[{"from":"TXHhN37vaERsW1QY862MLtk5Tb1JHNNnmr","to":"TYR4w7SWcaWCHHoTvvR5aVWh6y7pa6wgdK","amount":1287021,"decimals":6,"symbol":"USDT","name":"Tether USD","contract":"TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t","usd":1286034.1534385334}],"fee":0.345,"feeSymbol":"TRX","feeUsd":null,"confirmed":true,"success":true,"blockHeight":89001483,"timestamp":1797679305000,"confirmations":47266,"txCall":"transfer(address _to,uint256 _value)","contractLabel":"USDT Token","riskFlag":false,"riskNote":"","inputs":[{"addr":"TXHhN37vaERsW1QY862MLtk5Tb1JHNNnmr","label":null,"labelKind":null,"symbol":"USDT","amount":1287021,"usd":1286034.1534385334,"hasUsd":true,"count":1}],"outputs":[{"addr":"TYR4w7SWcaWCHHoTvvR5aVWh6y7pa6wgdK","label":"VIR8 Hot Wallet 1","labelKind":"exchange","symbol":"USDT","amount":1287021,"usd":1286034.1534385334,"hasUsd":true,"count":1}],"tokenSymbols":["USDT"],"amountMain":"1,287,021 USDT","amountUsd":1286034.1534385334,"rawInCount":1,"rawOutCount":1,"bridge":{"detected":false,"reasons":[],"names":[],"bridges":[]}},"PRESET_KAIA":{"chain":"KAIA","txid":"0x4a2712926200f1e3b10a3495ff66caab371140d35bf4780ad844748cf173bef3","txidShort":"0x4a271292…73bef3","explorerUrl":"https://kaiascan.io/tx/0x4a2712926200f1e3b10a3495ff66caab371140d35bf4780ad844748cf173bef3","source":"Kaia RPC","sourceShort":"Kaia RPC","sourceNote":"public-en.node.kaia.io 공개 JSON-RPC","from":"0x166fd94982618ddda3c4dd85daff14528380f07c","to":"0xd077a400968890eacc75cdc901f0356c943e4fdb","nativeSymbol":"KAIA","nativeValue":0,"nativeUsd":null,"transfers":[{"from":"0x166fd94982618ddda3c4dd85daff14528380f07c","to":"0x1ddf1fa3c9baa4336cb40db849ac90ba69995f89","amount":400000,"decimals":6,"symbol":"USDT","name":"Tether USD (Kaia)","contract":"0xd077a400968890eacc75cdc901f0356c943e4fdb","usd":400000}],"tokenContracts":["0xd077a400968890eacc75cdc901f0356c943e4fdb"],"selector":"0xa9059cbb","fee":0.001225325,"feeSymbol":"KAIA","feeUsd":3.2215044081499995e-05,"confirmed":true,"success":true,"blockHeight":235559835,"timestamp":1797765782000,"confirmations":55363,"txCall":"transfer(address,uint256)","contractLabel":"Tether USD (USDT) 컨트랙트","riskFlag":null,"riskNote":"","inputs":[{"addr":"0x166fd94982618ddda3c4dd85daff14528380f07c","label":null,"labelKind":null,"symbol":"USDT","amount":400000,"usd":400000,"hasUsd":true,"count":1}],"outputs":[{"addr":"0x1ddf1fa3c9baa4336cb40db849ac90ba69995f89","label":null,"labelKind":null,"symbol":"USDT","amount":400000,"usd":400000,"hasUsd":true,"count":1}],"tokenSymbols":["USDT"],"amountMain":"400,000 USDT","amountUsd":400000,"rawInCount":1,"rawOutCount":1,"bridge":{"detected":false,"reasons":[],"names":[],"bridges":[]}},"PRESET_APTOS":{"chain":"APTOS","txid":"0x08ce18167a5f7e6d9205d510511453829dfed13f05458cab5b61743b0522b86a","txidShort":"0x08ce1816…22b86a","explorerUrl":"https://explorer.aptoslabs.com/txn/0x08ce18167a5f7e6d9205d510511453829dfed13f05458cab5b61743b0522b86a?network=mainnet","source":"Aptos Labs REST","sourceShort":"Aptos Labs REST","sourceNote":"","from":"0xabc1f0788277b325b8357068e7c75a4e6614ed2a42cb5e950cfac4ec3599bb04","to":"0x51c6abe562e755582d268340b2cf0e2d8895a155dc9b7a7fb5465000d62d770b","nativeSymbol":"APT","nativeValue":0,"nativeUsd":null,"transfers":[{"from":"0xabc1f0788277b325b8357068e7c75a4e6614ed2a42cb5e950cfac4ec3599bb04","to":"0x51c6abe562e755582d268340b2cf0e2d8895a155dc9b7a7fb5465000d62d770b","amount":1222400.14,"decimals":6,"symbol":"USDT","name":"Tether USD","contract":"0x357b0b74bc833e95a115ad22604854d6b0fca151cecd94111770e5d6ffc9dc2b","usd":1222400.14}],"tokenContracts":["0x357b0b74bc833e95a115ad22604854d6b0fca151cecd94111770e5d6ffc9dc2b"],"selector":"","fee":0.000165,"feeSymbol":"APT","feeUsd":5.8591995e-05,"confirmed":true,"success":true,"blockHeight":8589107895,"blockUnit":"버전","timestamp":1797817810338,"confirmations":null,"txCall":"0x1::primary_fungible_store::transfer","contractLabel":"Tether USD (USDT)","riskFlag":null,"riskNote":"","inputs":[{"addr":"0xabc1f0788277b325b8357068e7c75a4e6614ed2a42cb5e950cfac4ec3599bb04","label":null,"labelKind":null,"symbol":"USDT","amount":1222400.14,"usd":1222400.14,"hasUsd":true,"count":1}],"outputs":[{"addr":"0x51c6abe562e755582d268340b2cf0e2d8895a155dc9b7a7fb5465000d62d770b","label":null,"labelKind":null,"symbol":"USDT","amount":1222400.14,"usd":1222400.14,"hasUsd":true,"count":1}],"tokenSymbols":["USDT"],"amountMain":"1,222,400.14 USDT","amountUsd":1222400.14,"rawInCount":1,"rawOutCount":1,"bridge":{"detected":false,"reasons":[],"names":[],"bridges":[]}},"PRESET_BRIDGE":{"chain":"ETH","txid":"0xeaaa3aed77906c07f19178c41308d325645057410c30e22afd940212a2d23e58","txidShort":"0xeaaa3aed…d23e58","explorerUrl":"https://etherscan.io/tx/0xeaaa3aed77906c07f19178c41308d325645057410c30e22afd940212a2d23e58","from":"0xbbc2e8d0d555861d15e035253f98c8c89f7af87b","to":"0x5c7bcd6e7de5423a257d81b442095a1a6ced35c5","nativeSymbol":"ETH","nativeValue":0,"nativeUsd":null,"ethUsd":1507.45,"transfers":[{"from":"0xbbc2e8d0d555861d15e035253f98c8c89f7af87b","to":"0x5c7bcd6e7de5423a257d81b442095a1a6ced35c5","amount":99.53,"decimals":6,"symbol":"USDT","name":"Tether USD","contract":"0xdac17f958d2ee523a2206206994597c13d831ec7","usd":99.45109126474236}],"fee":9.08382734805e-06,"feeSymbol":"ETH","feeUsd":0.013693415535817974,"confirmed":true,"success":true,"blockHeight":26675808,"timestamp":1797820571000,"confirmations":47,"txCall":"0xad5425c6","selector":"0xad5425c6","contractLabel":"Tether USD (USDT) 컨트랙트","riskFlag":null,"riskNote":"","source":"Ethplorer","sourceShort":"Ethplorer","inputs":[{"addr":"0xbbc2e8d0d555861d15e035253f98c8c89f7af87b","label":null,"labelKind":null,"symbol":"USDT","amount":99.53,"usd":99.45109126474236,"hasUsd":true,"count":1}],"outputs":[{"addr":"0x5c7bcd6e7de5423a257d81b442095a1a6ced35c5","label":null,"labelKind":null,"symbol":"USDT","amount":99.53,"usd":99.45109126474236,"hasUsd":true,"count":1}],"tokenSymbols":["USDT"],"amountMain":"99.53 USDT","amountUsd":99.45109126474236,"rawInCount":1,"rawOutCount":1,"bridge":{"detected":true,"reasons":["브릿지 컨트랙트 감지: Across SpokePool · Across (0x5c7bcd6e…ed35c5 · 수신/호출)","브릿지 함수 패턴 감지: Across SpokePool · deposit (selector 0xad5425c6)"],"names":["Across SpokePool (Across)","Across SpokePool · deposit"],"bridges":["Across"]}},"PRESET_PLASMA":{"chain":"PLASMA","chainName":"Plasma","external":true,"externalChainId":9745,"txid":"0xfc9c9b084d78179cdbe5ccba29fb0e0c823935e60766bb07f9086ba03771fcea","txidShort":"0xfc9c9b08…71fcea","explorerUrl":"https://plasmascan.to/tx/0xfc9c9b084d78179cdbe5ccba29fb0e0c823935e60766bb07f9086ba03771fcea","source":"Plasma RPC","sourceShort":"Plasma RPC","sourceNote":"rpc.plasma.to 공개 JSON-RPC · 체인 ID 9745 · USDT0 6 decimals · 가스 토큰 XPL","from":"0x31a1dbdef674c859eb5539df72755ba94ce002e8","to":"0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb","nativeSymbol":"XPL","nativeValue":0,"nativeUsd":null,"transfers":[{"from":"0x31a1dbdef674c859eb5539df72755ba94ce002e8","to":"0x461279309307d7c1f23abac2e94a11439dec2720","amount":1499.988,"decimals":6,"symbol":"USDT0","name":"USDT0 (Tether USD · Plasma)","contract":"0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb","usd":1499.988}],"tokenContracts":["0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb"],"contracts":["0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb"],"selector":"0xa9059cbb","fee":3.0456000791856e-05,"feeSymbol":"XPL","feeUsd":null,"confirmed":true,"success":true,"blockHeight":40847411,"timestamp":1797823915000,"confirmations":593,"txCall":"transfer(address,uint256)","contractLabel":"USDT0 (Tether USD · Plasma)","riskFlag":null,"riskNote":"","inputs":[{"addr":"0x31a1dbdef674c859eb5539df72755ba94ce002e8","label":null,"labelKind":null,"symbol":"USDT0","amount":1499.988,"usd":1499.988,"hasUsd":true,"count":1}],"outputs":[{"addr":"0x461279309307d7c1f23abac2e94a11439dec2720","label":null,"labelKind":null,"symbol":"USDT0","amount":1499.988,"usd":1499.988,"hasUsd":true,"count":1}],"tokenSymbols":["USDT0"],"amountMain":"1,499.99 USDT0","amountUsd":1499.988,"rawInCount":1,"rawOutCount":1,"bridge":{"detected":false,"reasons":[],"names":[],"bridges":[]}}};
   function presetLabelOf(chain){
-    if (chain === 'ETH') return function(a){ if (!a) return null; var k = String(a).toLowerCase(); if (ETH_BUILTIN[k]) return ETH_BUILTIN[k]; if (_BR.ETH && _BR.ETH[k]) return { label: _BR.ETH[k].name + ' (' + _BR.ETH[k].bridge + ')', kind: 'bridge' }; return null; };
-    if (chain === 'KAIA') return function(a){ if (!a) return null; var k = String(a).toLowerCase(); if (KAIA_BUILTIN[k]) return KAIA_BUILTIN[k]; if (_BR.KAIA && _BR.KAIA[k]) return { label: _BR.KAIA[k].name + ' (' + _BR.KAIA[k].bridge + ')', kind: 'bridge' }; return null; };
+    if (EXT_BY_ID[chain]) return function(a){ if (!a) return null; var k = String(a).toLowerCase(); if (EXCHANGE_EVM_LABELS[k]) return EXCHANGE_EVM_LABELS[k]; if (_BR[chain] && _BR[chain][k]) return { label: _BR[chain][k].name + ' (' + _BR[chain][k].bridge + ')', kind: 'bridge' }; return null; };
+    if (chain === 'ETH') return function(a){ if (!a) return null; var k = String(a).toLowerCase(); if (ETH_BUILTIN[k]) return ETH_BUILTIN[k]; if (EXCHANGE_EVM_LABELS[k]) return EXCHANGE_EVM_LABELS[k]; if (_BR.ETH && _BR.ETH[k]) return { label: _BR.ETH[k].name + ' (' + _BR.ETH[k].bridge + ')', kind: 'bridge' }; return null; };
+    if (chain === 'KAIA') return function(a){ if (!a) return null; var k = String(a).toLowerCase(); if (KAIA_BUILTIN[k]) return KAIA_BUILTIN[k]; if (EXCHANGE_EVM_LABELS[k]) return EXCHANGE_EVM_LABELS[k]; if (_BR.KAIA && _BR.KAIA[k]) return { label: _BR.KAIA[k].name + ' (' + _BR.KAIA[k].bridge + ')', kind: 'bridge' }; return null; };
     if (chain === 'APTOS') return function(a){ if (!a) return null; var k = aptosNorm(a); if (APTOS_BUILTIN[k]) return APTOS_BUILTIN[k]; if (_BR.APTOS && _BR.APTOS[k]) return { label: _BR.APTOS[k].name + ' (' + _BR.APTOS[k].bridge + ')', kind: 'bridge' }; return null; };
     if (chain === 'TRON') return function(a){ if (!a) return null; if (TRON_BUILTIN[a]) return TRON_BUILTIN[a]; if (_BR.TRON && _BR.TRON[a]) return { label: _BR.TRON[a].name + ' (' + _BR.TRON[a].bridge + ')', kind: 'bridge' }; return null; };
     return function(){ return null; };
   }
   function hydratePreset(p){
     var n = JSON.parse(JSON.stringify(p));
+    if (EXT_BY_ID[n.chain]) {
+      n.external = true;
+      n.chainName = n.chainName || EXT_BY_ID[n.chain].name;
+      n.externalChainId = n.externalChainId || EXT_BY_ID[n.chain].chainId;
+    }
     n.labelOf = presetLabelOf(n.chain);
     n.source = '오프라인 프리셋 (실제 TX 스냅샷)';
     n.sourceShort = '오프라인 스냅샷';
@@ -2469,7 +2785,7 @@ lockFrom(2);
     return null;
   }
   function chainFmtOk(raw, chain){
-    if (chain === 'ETH' || chain === 'KAIA' || chain === 'APTOS') return /^0x[0-9a-fA-F]{64}$/.test(raw);
+    if (chain === 'ETH' || chain === 'KAIA' || chain === 'APTOS' || chain === 'EXT' || EXT_BY_ID[chain]) return /^0x[0-9a-fA-F]{64}$/.test(raw);
     if (chain === 'BTC' || chain === 'TRON') return /^[0-9a-fA-F]{64}$/.test(raw);
     return detectChain(raw) != null;
   }
@@ -2791,7 +3107,7 @@ lockFrom(2);
     (n.transfers || []).forEach(function(t){ if (t.from) addrs.push(t.from); if (t.to) addrs.push(t.to); if (t.contract) addrs.push(t.contract); });
     var uniq = [], seen = {};
     addrs.forEach(function(a){ var k = String(a).toLowerCase(); if (!seen[k]) { seen[k] = 1; uniq.push(a); } });
-    var unknown = uniq.filter(function(a){ return !ETH_BUILTIN[String(a).toLowerCase()]; });
+    var unknown = uniq.filter(function(a){ var kk = String(a).toLowerCase(); return !ETH_BUILTIN[kk] && !EXCHANGE_EVM_LABELS[kk]; });
 
     /* Blockscout 주소 API 라벨 조회 — 이번 세션에서 Blockscout 트랜잭션 조회가 성공했을 때만 시도한다.
        (응답이 불안정한 상태에서 호출하면 실패 로그만 쌓이고 라벨도 못 얻는다) */
@@ -2813,6 +3129,7 @@ lockFrom(2);
       if (!a) return null;
       var k = String(a).toLowerCase();
       if (ETH_BUILTIN[k]) return ETH_BUILTIN[k];
+      if (EXCHANGE_EVM_LABELS[k]) return EXCHANGE_EVM_LABELS[k];
       if (found[k]) return found[k];
       return null;
     };
@@ -2887,13 +3204,14 @@ lockFrom(2);
     var contractInfo = j.contractInfo || {};
     var labelOf = function(addr){
       if (!addr) return null;
+      /* 내장 거래소 핫월렛 라벨(추정) 우선 — 없으면 Tronscan 공개 태그·컨트랙트 태그 순 */
+      if (TRON_BUILTIN[addr]) return TRON_BUILTIN[addr];
       if (addrTag[addr]) return { label: String(addrTag[addr]), kind: 'exchange' };
       var ci = contractInfo[addr];
       if (ci) {
         var l = ci.publicTag || ci.tag1 || ci.name;
         if (l) return { label: String(l), kind: 'contract' };
       }
-      if (TRON_BUILTIN[addr]) return TRON_BUILTIN[addr];
       return null;
     };
 
@@ -3050,6 +3368,7 @@ lockFrom(2);
         if (!a) return null;
         var k = String(a).toLowerCase();
         if (KAIA_BUILTIN[k]) return KAIA_BUILTIN[k];
+        if (EXCHANGE_EVM_LABELS[k]) return EXCHANGE_EVM_LABELS[k];
         if (_BR.KAIA && _BR.KAIA[k]) return { label: _BR.KAIA[k].name + ' (' + _BR.KAIA[k].bridge + ')', kind: 'bridge' };
         return null;
       }
@@ -3231,6 +3550,151 @@ lockFrom(2);
   }
 
   /* =====================================================================
+     외부 EVM 네트워크 — 공개 JSON-RPC (Plasma · Arbitrum · BSC · Polygon · Optimism · Base · Avalanche)
+     · eth_getTransactionByHash → eth_getTransactionReceipt → ERC-20 Transfer 로그 해독
+     · 국내 원화거래소 미지원 네트워크 → 상단 경고 배너 + 추가 징구 문구 자동 반영
+     ===================================================================== */
+  async function extTokenMeta(cfg, rpc, addr){
+    var k = String(addr || '').toLowerCase();
+    if (cfg.tokens && cfg.tokens[k]) return cfg.tokens[k];
+    if (cfg._meta && cfg._meta[k]) return cfg._meta[k];
+    var out = { symbol: 'TOKEN', name: '토큰 컨트랙트', decimals: 18, usdPeg: null };
+    try {
+      var r = await jrpc(rpc, 'eth_call', [{ to: addr, data: '0x95d89b41' }, 'latest'], 6000);
+      if (r && r !== '0x'){ var sym = decodeAbiString(r); if (sym) out.symbol = sym; }
+    } catch (e) {}
+    try {
+      var r2 = await jrpc(rpc, 'eth_call', [{ to: addr, data: '0x313ce567' }, 'latest'], 6000);
+      if (r2 && r2 !== '0x'){ var d = Number(BigInt(r2)); if (d >= 0 && d <= 36) out.decimals = d; }
+    } catch (e) {}
+    if (/^USDT/i.test(out.symbol) || /^USD[₮T]0?$/i.test(out.symbol) || /^USDC/i.test(out.symbol) || out.symbol === 'DAI') out.usdPeg = 1;
+    if (cfg._meta) cfg._meta[k] = out;
+    return out;
+  }
+
+  async function fetchExtEVM(cfg, txid, tried){
+    tried = tried || [];
+    var rpcUrl = null, tx = null, lastErr = null;
+    for (var i = 0; i < cfg.rpcs.length; i++){
+      try {
+        var t = await jrpc(cfg.rpcs[i], 'eth_getTransactionByHash', [txid], 12000);
+        if (t && t.hash){ tx = t; rpcUrl = cfg.rpcs[i]; break; }
+        lastErr = liveErr('notfound', cfg.name + ' 메인넷에서 트랜잭션을 찾지 못했습니다.');
+      } catch (e) {
+        lastErr = e;
+        tried.push(cfg.name + ' RPC ' + (e.status ? 'HTTP ' + e.status : (e.kind || '오류')));
+      }
+    }
+    if (!tx){
+      if (lastErr && lastErr.kind === 'notfound') throw lastErr;
+      if (lastErr && lastErr.kind === 'timeout') throw liveErr('timeout', cfg.name + ' 공개 RPC 응답 시간 초과');
+      throw liveErr('network', cfg.name + ' 공개 RPC(' + String(cfg.rpcs[0]).replace(/^https?:\/\//, '') + ')에 연결하지 못했습니다.');
+    }
+    var rc = null, block = null, latestBn = null;
+    try { rc = await jrpc(rpcUrl, 'eth_getTransactionReceipt', [txid], 12000); } catch (e) { rc = null; }
+    try { block = await jrpc(rpcUrl, 'eth_getBlockByNumber', [tx.blockNumber, false], 10000); } catch (e) {}
+    try { latestBn = Number(BigInt(await jrpc(rpcUrl, 'eth_blockNumber', [], 8000))); } catch (e) {}
+
+    var from = tx.from ? String(tx.from).toLowerCase() : null;
+    var to = tx.to ? String(tx.to).toLowerCase() : null;
+    var input = String(tx.input || '0x');
+    var selector = input.length >= 10 ? input.slice(0, 10).toLowerCase() : '';
+    var statusOk = rc ? (rc.status === '0x1') : null;
+    var confirmed = !!(rc && rc.blockNumber) && (statusOk !== false);
+    var gasUsed = rc ? Number(BigInt(rc.gasUsed || '0x0')) : 0;
+    var effGasPrice = rc ? Number(BigInt(rc.effectiveGasPrice || tx.gasPrice || '0x0')) : Number(BigInt(tx.gasPrice || '0x0'));
+    var fee = (gasUsed * effGasPrice) / 1e18;
+    var nativeValue = Number(BigInt(tx.value || '0x0')) / 1e18;
+    var blockHeight = tx.blockNumber ? Number(BigInt(tx.blockNumber)) : null;
+    var timestamp = (block && block.timestamp) ? Number(BigInt(block.timestamp)) * 1000 : null;
+    var confirmations = (latestBn != null && blockHeight != null) ? Math.max(1, latestBn - blockHeight + 1) : null;
+
+    /* ERC-20 Transfer 이벤트(logs) 해독 */
+    var TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+    var transfers = [], tokenContracts = [];
+    var logs = (rc && rc.logs) ? rc.logs : [];
+    for (var li = 0; li < logs.length; li++){
+      var lg = logs[li];
+      if ((lg.topics || []).length < 3 || String(lg.topics[0]).toLowerCase() !== TRANSFER_TOPIC) continue;
+      var caddr = String(lg.address || '').toLowerCase();
+      var tfrom = ('0x' + String(lg.topics[1]).slice(-40)).toLowerCase();
+      var tto = ('0x' + String(lg.topics[2]).slice(-40)).toLowerCase();
+      var meta = await extTokenMeta(cfg, rpcUrl, caddr);
+      var rawAmt = BigInt(lg.data && lg.data !== '0x' ? lg.data : '0x0');
+      var amt = Number(rawAmt) / Math.pow(10, meta.decimals);
+      var usd = (meta.usdPeg != null) ? amt * meta.usdPeg : null;
+      transfers.push({ from: tfrom, to: tto, amount: amt, decimals: meta.decimals, symbol: meta.symbol, name: meta.name, contract: caddr, usd: usd });
+      if (tokenContracts.indexOf(caddr) < 0) tokenContracts.push(caddr);
+    }
+    /* 로그가 없을 때: transfer(address,uint256) 호출 데이터에서 직접 해독 */
+    if (!transfers.length && selector === '0xa9059cbb' && input.length >= 138 && to){
+      var toAddr = ('0x' + input.slice(10 + 24, 10 + 64)).toLowerCase();
+      var amtRaw = BigInt('0x' + input.slice(10 + 64, 10 + 128));
+      var meta2 = await extTokenMeta(cfg, rpcUrl, to);
+      var amt2 = Number(amtRaw) / Math.pow(10, meta2.decimals);
+      transfers.push({ from: from, to: toAddr, amount: amt2, decimals: meta2.decimals, symbol: meta2.symbol, name: meta2.name, contract: to, usd: meta2.usdPeg != null ? amt2 * meta2.usdPeg : null });
+      if (tokenContracts.indexOf(to) < 0) tokenContracts.push(to);
+    }
+
+    var txCall = selector ? kaiaSelName(selector) : '';
+    var contractLabel = '';
+    if (transfers.length && transfers[0].contract){
+      var cm = (cfg.tokens && cfg.tokens[transfers[0].contract]) || null;
+      contractLabel = cm ? cm.name : (transfers[0].name + ' (' + transfers[0].symbol + ')');
+    }
+    var logAddrs = [];
+    for (var lj = 0; lj < logs.length; lj++){
+      var la = logs[lj] && logs[lj].address ? String(logs[lj].address).toLowerCase() : null;
+      if (la && logAddrs.indexOf(la) < 0) logAddrs.push(la);
+    }
+    var rpcHost = String(rpcUrl).replace(/^https?:\/\//, '');
+    var n = {
+      chain: cfg.id, chainName: cfg.name, external: true, externalChainId: cfg.chainId,
+      txid: txid, txidShort: addrShort(txid),
+      explorerUrl: cfg.explorerTx + txid,
+      source: cfg.name + ' RPC', sourceShort: cfg.name + ' RPC',
+      sourceNote: rpcHost + ' 공개 JSON-RPC' + (cfg.rpcNote ? ' · ' + cfg.rpcNote : ''),
+      from: from, to: to,
+      nativeSymbol: cfg.nativeSymbol, nativeValue: nativeValue, nativeUsd: null,
+      transfers: transfers, tokenContracts: tokenContracts, contracts: logAddrs, selector: selector,
+      fee: fee, feeSymbol: cfg.nativeSymbol, feeUsd: null,
+      confirmed: confirmed, success: statusOk !== false,
+      blockHeight: blockHeight, timestamp: timestamp, confirmations: confirmations,
+      txCall: txCall, contractLabel: contractLabel,
+      riskFlag: null, riskNote: '',
+      labelOf: function(a){
+        if (!a) return null;
+        var k = String(a).toLowerCase();
+        if (EXCHANGE_EVM_LABELS[k]) return EXCHANGE_EVM_LABELS[k];
+        if (_BR[cfg.id] && _BR[cfg.id][k]) return { label: _BR[cfg.id][k].name + ' (' + _BR[cfg.id][k].bridge + ')', kind: 'bridge' };
+        return null;
+      }
+    };
+    finishIo(n);
+    n.bridge = analyzeBridge(n);
+    return n;
+  }
+
+  /* 자동 감지용 — 외부 체인 전역을 조용히 탐색 (없으면 null, HTTP 200 result:null) */
+  async function extChainHasTx(cfg, txid){
+    for (var i = 0; i < cfg.rpcs.length; i++){
+      try {
+        var t = await jrpc(cfg.rpcs[i], 'eth_getTransactionByHash', [txid], 8000);
+        if (t && t.hash) return cfg;
+        return null;
+      } catch (e) { /* 다음 RPC로 자동 대체 */ }
+    }
+    return null;
+  }
+  async function findExternalChain(txid){
+    var res = await Promise.all(EXT_CHAINS.map(function(cfg){
+      return extChainHasTx(cfg, txid).catch(function(){ return null; });
+    }));
+    for (var i = 0; i < res.length; i++) if (res[i]) return res[i];
+    return null;
+  }
+
+  /* =====================================================================
      공통 정규화 — 입력/출력 목록 만들기
      ===================================================================== */
   function finishIo(n){
@@ -3269,7 +3733,7 @@ lockFrom(2);
     (n.outputs || []).forEach(function(o){ bySym[o.symbol] = (bySym[o.symbol] || 0) + (o.amount || 0); });
     n.tokenSymbols = Object.keys(bySym);
     var parts = n.tokenSymbols.map(function(s){
-      var dec = (s === 'USDT' || s === 'USDC' || s === 'DAI') ? 2 : (s === 'BTC' ? 8 : 6);
+      var dec = (s === 'USDT' || s === 'USDC' || s === 'USDT0' || s === 'DAI' || s === 'BUSD' || s === 'TUSD') ? 2 : (s === 'BTC' ? 8 : 6);
       return fmtCoin(bySym[s], dec) + ' ' + s;
     });
     n.amountMain = parts.length ? parts.join(' + ') : '—';
@@ -3297,7 +3761,32 @@ lockFrom(2);
   }
   function labelChip(x, extraCls){
     if (!x || !x.label) return '';
-    return '<span class="flabel' + (isExchangeLabel(x) ? ' warn' : '') + (extraCls ? ' ' + extraCls : '') + '">' + esc(x.label) + '</span>';
+    return '<span class="flabel' + (isExchangeLabel(x) ? ' warn' : '') + (extraCls ? ' ' + extraCls : '') + '" title="' + esc((x.labelKind === 'exchange' ? '거래소 핫월렛 공개 라벨(추정) · ' : '') + (x.label)) + '">' + esc(x.label) + '</span>';
+  }
+  /* 라벨 DB에 없는 주소 — 과장하지 않고 미라벨로 정직하게 구분 */
+  function unlabeledChip(x){
+    if (x && x.label) return '';
+    return '<span class="flabel mute unlabeled" title="공개 라벨 DB에 없는 주소 — 거래소 입출금 내역서·트래블룰 매칭으로 확인 필요">미라벨 지갑 — 거래소 입출금 내역서로 확인 필요</span>';
+  }
+
+  function renderExtBanner(n){
+    var box = el('extBanner');
+    if (!box) return;
+    if (!n.external){ box.classList.add('hidden'); box.innerHTML = ''; return; }
+    var cfg = EXT_BY_ID[n.chain] || {};
+    var name = n.chainName || cfg.name || n.chain;
+    var cid = n.externalChainId || cfg.chainId || '—';
+    var html = '<div class="bb-t"><span>⚠️ 국내 원화거래소 미지원 외부 네트워크(' + esc(name) + ') USDT 전송 감지</span>' +
+      '<span class="bb-pill">Chain ID ' + esc(cid) + '</span>' +
+      '<span class="bb-pill">' + esc(n.chain) + '</span></div>' +
+      '<div class="bb-d">이 트랜잭션은 국내 원화거래소(Upbit · Bithumb 등)가 원화 입출금을 지원하지 않는 <b>' + esc(name) + '</b> 네트워크의 스테이블코인(USDT0 등) 전송입니다. 국내 거래소로 입금된 자금이라면 <b>해외거래소(Binance · Bybit · OKX · Gate.io 등)를 경유한 우회 이체 또는 수수료 절감을 위한 체인 이동</b>일 가능성이 있습니다.</div>' +
+      '<ul>' +
+      '<li>체인: ' + esc(name) + ' · Chain ID ' + esc(cid) + ' · 토큰: ' + esc(n.contractLabel || '—') + ' · 전송 금액: ' + esc(n.amountMain || '—') + '</li>' +
+      '<li>온체인 기록은 이 외부 네트워크 구간만 보여 줍니다. 앞단(국내 거래소 출금 → 해외거래소 입금 → 체인 이동 → 국내 거래소 입금)의 오프체인 경로는 별도 서류로만 확인됩니다.</li>' +
+      '</ul>' +
+      '<div class="bb-act">📋 추가 징구 필요: ' + esc(EXT_WARN_PHRASE) + '</div>';
+    box.innerHTML = html;
+    box.classList.remove('hidden');
   }
 
   function renderBridgeBanner(n){
@@ -3317,6 +3806,7 @@ lockFrom(2);
 
   function renderLive(n, ms){
     startOwnershipCase(n);
+    renderExtBanner(n);
     renderBridgeBanner(n);
     renderKpis(n, ms);
     renderFlow(n);
@@ -3377,7 +3867,7 @@ lockFrom(2);
   function flowNodeSrc(n, x){
     var h = '<div class="fnode fnode-src">';
     var tag = (n.chain === 'BTC') ? ('입력' + (x.count > 1 ? ' × ' + x.count : '')) : ('송신' + (x.count > 1 ? ' × ' + x.count : ''));
-    h += '<div class="fnode-top"><span class="fchip blue">' + esc(tag) + '</span>' + labelChip(x) + '</div>';
+    h += '<div class="fnode-top"><span class="fchip blue">' + esc(tag) + '</span>' + labelChip(x) + unlabeledChip(x) + '</div>';
     h += '<div class="faddr mono" title="' + esc(x.addr) + '">' + esc(addrShort(x.addr)) + '</div>';
     h += '<div class="famt mono">' + esc(fmtCoin(x.amount, x.symbol === 'BTC' ? 8 : 4) + ' ' + x.symbol) + '</div>';
     if (x.usd != null) h += '<span class="fsub">≈ ' + esc(fmtUsd(x.usd)) + (fmtKrw(x.usd) ? ' · ≈ ' + esc(fmtKrw(x.usd)) : '') + '</span>';
@@ -3415,7 +3905,7 @@ lockFrom(2);
     var tag = (n.chain === 'BTC') ? ('출력 ' + (x.idx != null ? x.idx : i)) : (x.symbol === 'BTC' ? '수신' : (x.symbol || '수신') + ' 수신');
     h += '<div class="fnode-top"><span class="fchip violet">' + esc(tag) + '</span>' +
       (x.sameAsInput ? '<span class="fchip">동일 주소 · 거스름 추정</span>' : '') +
-      labelChip(x) + '</div>';
+      labelChip(x) + unlabeledChip(x) + '</div>';
     h += '<div class="faddr mono" title="' + esc(x.addr) + '">' + esc(addrShort(x.addr)) + '</div>';
     h += '<div class="famt mono">' + esc(fmtCoin(x.amount, x.symbol === 'BTC' ? 8 : 2) + ' ' + x.symbol) + '</div>';
     if (x.usd != null) h += '<span class="fsub">≈ ' + esc(fmtUsd(x.usd)) + (fmtKrw(x.usd) ? ' · ≈ ' + esc(fmtKrw(x.usd)) : '') + '</span>';
@@ -3496,20 +3986,31 @@ lockFrom(2);
         detail: '공개 시세를 불러오지 못해 USD 환산을 표시하지 않습니다. 금액 합계는 위 KPI를 참고하세요.' });
     }
 
-    /* 3. 거래소 핫월렛 경유 */
+    /* 3. 거래소 핫월렛 경유 (공개 라벨 매칭(추정) · 미라벨은 정직하게 구분) */
+    var unlabeledNodes = allNodes.filter(function(x){ return !isExchangeLabel(x); });
+    var unlabeledTxt = unlabeledNodes.slice(0, 6).map(function(l){ return l.side + ' ' + addrShort(l.addr); }).join(' / ');
     if (labeled.length) {
-      out.push({ tone: 'warn', tag: '주의', title: '거래소·서비스 핫월렛 경유 확인',
+      out.push({ tone: 'warn', tag: '주의', title: '거래소 핫월렛 경유 확인 — ' + labeled[0].label,
         detail: labeled.map(function(l){ return l.side + ' ' + addrShort(l.addr) + ' → ' + l.label; }).join(' / ') +
-          '. 거래소 계정 출금·입금 내역서로 고객 귀속·소유권을 확인해야 합니다.' });
+          '. 공개 라벨 기반 추정(소유권 증빙 아님)이며, 거래소 계정 출금·입금 내역서로 고객 귀속·소유권을 확인해야 합니다.' +
+          (unlabeledNodes.length ? ' 한편 ' + unlabeledTxt + ' 주소는 미라벨 지갑 — 거래소 입출금 내역서로 확인 필요.' : '') +
+          ' 거래소 내부 UID 이체(내부 장부 이동)는 온체인에 남지 않으므로 거래소 입출금 내역서(CSV)·트래블룰 매칭으로만 확인됩니다.' });
     } else {
-      out.push({ tone: 'info', tag: '참고', title: '거래소 핫월렛 라벨 없음',
-        detail: '관련 주소에 공개 거래소·서비스 핫월렛 라벨이 없습니다. 개인지갑·중개지갑(믹서 포함) 여부는 라벨만으로 단정할 수 없어 지갑 소유권 증빙이 필요합니다.' });
+      out.push({ tone: 'info', tag: '참고', title: '미라벨 지갑 — 거래소 입출금 내역서로 확인 필요',
+        detail: '관련 주소(' + (unlabeledTxt || '—') + ')는 공개 라벨 DB(거래소 핫월렛)에 없는 미라벨 지갑입니다. 개인지갑·중개지갑(믹서 포함)·거래소 신규 주소 여부는 라벨만으로 단정할 수 없어, 거래소 입출금 내역서와 트래블룰 매칭으로 확인해야 합니다. 거래소 내부 UID 이체는 온체인에 남지 않습니다.' });
     }
 
     /* 3-2. 크로스체인 브릿지 · 체인 전환 감지 */
     if (n.bridge && n.bridge.detected) {
       out.push({ tone: 'bad', tag: '추가 징구', title: '[갭] 크로스체인 브릿지 경유 감지 — ' + (n.bridge.bridges.join(' · ') || '브릿지') + ' 브릿지',
         detail: n.bridge.reasons.join(' / ') + '. 반대편 체인 수취 TXID 및 거래소 트래블룰·입출금 CSV 추가 징구 필요.' });
+    }
+
+    /* 3-3. 국내 원화거래소 미지원 외부 EVM 네트워크 (Plasma 등) */
+    if (n.external) {
+      var extNameC = n.chainName || (EXT_BY_ID[n.chain] ? EXT_BY_ID[n.chain].name : n.chain);
+      out.push({ tone: 'bad', tag: '추가 징구', title: '[갭] ⚠️ 국내 원화거래소 미지원 외부 네트워크(' + extNameC + ') USDT 전송 감지',
+        detail: 'Chain ID ' + (n.externalChainId || '—') + ' · ' + (n.contractLabel || 'USDT0') + '. 국내 원화거래소가 입출금을 지원하지 않는 외부 네트워크의 전송입니다. ' + EXT_WARN_PHRASE + '.' });
     }
 
     /* 4. 다중 홉 / 복수 전송 */
@@ -3672,6 +4173,16 @@ lockFrom(2);
         status: { t: '추가 징구 필요', k: 'bad' }
       });
     }
+    if (n.external) {
+      var extNameL = n.chainName || (EXT_BY_ID[n.chain] ? EXT_BY_ID[n.chain].name : n.chain);
+      c.push({
+        no: String(c.length + 1), tag: '[근거 ' + (c.length === 5 ? '⑤' : '⑥') + ']',
+        title: '국내 원화거래소 미지원 외부 네트워크(' + extNameL + ') USDT 전송이 감지되었다',
+        scope: '온체인 = 외부 네트워크 이동만 · 앞단 해외거래소 경유 여부 = 별도 서류 확인 필요',
+        ev: '체인 ' + extNameL + ' (Chain ID ' + (n.externalChainId || '—') + ') · ' + (n.contractLabel || 'USDT0') + ' 전송 → ' + EXT_WARN_PHRASE,
+        status: { t: '추가 징구 필요', k: 'bad' }
+      });
+    }
     return c;
   }
 
@@ -3690,6 +4201,7 @@ lockFrom(2);
     var own = LIVE.own || ownNone();
     var dg = LIVE.digest;
     var docNo = caseIdOf(n);
+    var extNameM = n.external ? (n.chainName || (EXT_BY_ID[n.chain] ? EXT_BY_ID[n.chain].name : n.chain)) : '';
     L.push(bar);
     L.push('TrustNexus · AML 자금출처 검토 의견서 초안 (v2 실시간 온체인 추적)');
     L.push('문서번호 : ' + docNo);
@@ -3712,6 +4224,10 @@ lockFrom(2);
     if (n.bridge && n.bridge.detected) {
       L.push(' [근거 ⑤] 크로스체인 브릿지 경유 감지(' + (n.bridge.bridges.join(' · ') || '브릿지') + '): ' + n.bridge.reasons.join(' / '));
       L.push('          ※ 온체인 기록은 이 체인 구간만 보여 줍니다. 반대편 체인 수취 TXID 및 거래소 트래블룰·입출금 CSV 추가 징구 필요');
+    }
+    if (n.external) {
+      L.push(' [근거 ' + ((n.bridge && n.bridge.detected) ? '⑥' : '⑤') + '] ⚠️ 국내 원화거래소 미지원 외부 네트워크(' + extNameM + ') USDT 전송 감지 — Chain ID ' + (n.externalChainId || '—') + ' · ' + (n.contractLabel || 'USDT0'));
+      L.push('          ※ ' + EXT_WARN_PHRASE);
     }
     L.push(' [근거 ②] 수수료: ' + fmtCoin(n.fee, 8) + ' ' + n.feeSymbol + (n.feeUsd != null ? ' (' + fmtUsd(n.feeUsd) + ')' : ''));
     L.push(' 이동 금액: ' + n.amountMain + (n.amountUsd != null ? ' — ' + fmtUsd(n.amountUsd) + (fmtKrw(n.amountUsd) ? ' (≈ ' + fmtKrw(n.amountUsd) + ')' : '') : ''));
@@ -3748,8 +4264,12 @@ lockFrom(2);
     L.push(' ② 최초 취득자금 증빙: 급여 원천징수영수증 · 예적금 해지 내역 · 증여세 신고서 · 계좌 이체 내역 등');
     L.push(' ③ 거래 목적 및 매각·입금 대조: 거래소 매도 체결·출금 내역서와 은행 입금 내역(수수료 차감 대조)');
     var hasExchange = (n.inputs || []).concat(n.outputs || []).some(isExchangeLabel);
-    if (hasExchange) L.push(' ④ 거래소 핫월렛 경유 확인: 해당 거래소 계정의 본인 명의·출금·입금 내역서');
+    if (hasExchange) L.push(' ④ 거래소 핫월렛 경유 확인: 해당 거래소 계정의 본인 명의·출금·입금 내역서 (공개 라벨 기반 추정 — 거래소 내부 UID 이체는 온체인에 남지 않아 입출금 CSV·트래블룰 매칭 필요)');
     if (n.bridge && n.bridge.detected) L.push(' ⑤ 크로스체인 브릿지 경유(체인 전환): 반대편 체인 수취 TXID 및 거래소 트래블룰·입출금 CSV 추가 징구 필요 — 감지 브릿지: ' + (n.bridge.bridges.join(' · ') || '브릿지'));
+    if (n.external) {
+      var needTagM = (hasExchange && n.bridge && n.bridge.detected) ? '⑥' : ((hasExchange || (n.bridge && n.bridge.detected)) ? '⑤' : '④');
+      L.push(' ' + needTagM + ' 국내 원화거래소 미지원 외부 네트워크(' + extNameM + ') 경유: ' + EXT_WARN_PHRASE);
+    }
     L.push('');
     L.push('6. 암호학적 무결성 · 소유 증명 (Boneh & Shoup Ch.8 · 15 · 19)');
     L.push(' · 일회용 챌린지(Nonce): ' + (LIVE.chal ? LIVE.chal.text : '—'));
@@ -3793,6 +4313,10 @@ lockFrom(2);
       L.push(' · 크로스체인 브릿지 경유 추가 확인: 반대편 체인 수취 TXID 및 거래소 트래블룰·입출금 CSV 매칭 전까지 자금 흐름의 단절 구간(Chain Hopping)이 남습니다.');
       L.push(' · 제외 범위: “반대편 체인 수취 내역”은 확인 완료 범위에서 제외하고 미확인으로 기록합니다.');
     }
+    if (n.external) {
+      L.push(' · 외부 네트워크 경유 추가 확인: ' + EXT_WARN_PHRASE + ' — 앞단 해외거래소 입출금 내역(CSV)·트래블룰 매칭 전까지 국내 거래소 입금 경로의 자금 출처 연결이 확인되지 않습니다.');
+      L.push(' · 제외 범위: “해외거래소 경유 우회·체인 이동 구간”과 “앞단 해외거래소 입출금 내역”은 확인 완료 범위에서 제외하고 미확인으로 기록합니다.');
+    }
     L.push('');
     L.push('※ 본 문서는 AI가 작성한 검토 초안입니다. 적합·부적합 판정과 최종 책임은 담당자·제2검토자에게 있습니다.');
     L.push('※ 온체인 데이터는 조회 시점의 공개 API 응답이며, 이후 체인 재구성(reorg) 등으로 달라질 수 있습니다.');
@@ -3813,6 +4337,9 @@ lockFrom(2);
     } else if (own.state === 'ok' && own.matchesSender) {
       pill.className = 'pill warn';
       pill.textContent = '권고: 추가 확인(EDD) — 취득자금 서류 보완 (소유권 서명 확인됨)';
+    } else if (n.external) {
+      pill.className = 'pill bad';
+      pill.textContent = '권고: 추가 확인(EDD) — 미지원 외부 네트워크 경유 · 해외거래소 입출금 내역(CSV) 징구';
     } else if (n.bridge && n.bridge.detected) {
       pill.className = 'pill warn';
       pill.textContent = '권고: 추가 확인(EDD) — 브릿지 경유 확인 필요';
@@ -3886,14 +4413,15 @@ lockFrom(2);
     window.clearTimeout(LIVE.retryTimer);
     var raw = String(el('txidInput').value || '').trim();
     el('liveError').classList.add('hidden');
-    if (!raw) { showLiveError('TXID를 입력하세요.', 'BTC·TRON은 64자리 16진수, ETH·Kaia·Aptos는 0x로 시작하는 66자리입니다.'); return; }
+    if (!raw) { showLiveError('TXID를 입력하세요.', 'BTC·TRON은 64자리 16진수, ETH·Kaia·Aptos·외부 EVM은 0x로 시작하는 66자리입니다.'); return; }
 
     var chain = presetChain || LIVE.chain;
     if (chain === 'auto') {
       var d0 = detectChain(raw);
-      if (!d0) { showLiveError('TXID 형식이 올바르지 않습니다.', 'BTC·TRON은 64자리 16진수, ETH·Kaia·Aptos는 0x + 64자리 16진수여야 합니다.'); return; }
+      if (!d0) { showLiveError('TXID 형식이 올바르지 않습니다.', 'BTC·TRON은 64자리 16진수, ETH·Kaia·Aptos·외부 EVM은 0x + 64자리 16진수여야 합니다.'); return; }
     } else if (!chainFmtOk(raw, chain)) {
-      var fmtMsg = (chain === 'ETH' || chain === 'KAIA' || chain === 'APTOS') ? (chain + ' TXID는 0x + 64자리 16진수입니다.') : (chain + ' TXID는 64자리 16진수입니다.');
+      var isEvmLike = (chain === 'ETH' || chain === 'KAIA' || chain === 'APTOS' || chain === 'EXT' || !!EXT_BY_ID[chain]);
+      var fmtMsg = isEvmLike ? (chain + ' TXID는 0x + 64자리 16진수입니다.') : (chain + ' TXID는 64자리 16진수입니다.');
       showLiveError('TXID 형식이 선택한 체인과 맞지 않습니다.', fmtMsg);
       return;
     }
@@ -3913,10 +4441,16 @@ lockFrom(2);
       else if (chain === 'TRON') n = await fetchTRON(raw, tried);
       else if (chain === 'KAIA') n = await fetchKAIA(raw, tried);
       else if (chain === 'APTOS') n = await fetchAPTOS(raw, tried);
+      else if (EXT_BY_ID[chain]) n = await fetchExtEVM(EXT_BY_ID[chain], raw, tried);
+      else if (chain === 'EXT') {
+        var extPick = await findExternalChain(raw);
+        if (!extPick) throw liveErr('notfound', '외부 EVM 네트워크(Plasma·Arbitrum·BSC·Polygon·Optimism·Base·Avalanche C-Chain) 메인넷에서 트랜잭션을 찾지 못했습니다. 체인을 직접 선택해 다시 확인하세요.');
+        n = await fetchExtEVM(extPick, raw, tried);
+      }
       else if (detectChain(raw) === 'ETH') {
-        /* AUTO — 0x + 64자리: Ethereum → Kaia → Aptos 순으로 확인
+        /* AUTO — 0x + 64자리: Ethereum → Kaia → 외부 EVM(Plasma·Arbitrum·BSC·Polygon·Optimism·Base·Avalanche) → Aptos 순으로 확인
            (Ethplorer 등은 없는 해시에 404를 주어 브라우저 콘솔 오류가 생기므로,
-            존재 여부는 Blockchair(200) · Kaia RPC(result:null)로 먼저 조용히 확인한다) */
+            존재 여부는 Blockchair(200) · Kaia/외부 EVM RPC(result:null)로 먼저 조용히 확인한다) */
         var autoErr = null;
         var ethOk = await ethExists(raw);
         if (ethOk !== false) {
@@ -3929,11 +4463,17 @@ lockFrom(2);
           } catch (eK) { if (autoErr && autoErr.kind === 'notfound') autoErr = eK; }
         }
         if (!n) {
+          try {
+            var extCfgAuto = await findExternalChain(raw);
+            if (extCfgAuto) n = await fetchExtEVM(extCfgAuto, raw, tried);
+          } catch (eX) { if (!autoErr) autoErr = eX; }
+        }
+        if (!n) {
           try { n = await fetchAPTOS(raw, tried); } catch (eA) { if (!autoErr || autoErr.kind === 'notfound') autoErr = eA; }
         }
         if (!n) {
           if (autoErr && autoErr.kind !== 'notfound') throw autoErr;
-          throw liveErr('notfound', 'Ethereum·Kaia·Aptos 메인넷 모두에서 트랜잭션을 찾지 못했습니다. 체인을 직접 선택해 다시 확인하세요.');
+          throw liveErr('notfound', 'Ethereum·Kaia·Aptos 및 외부 EVM 네트워크(Plasma·Arbitrum·BSC·Polygon·Optimism·Base·Avalanche) 메인넷 모두에서 트랜잭션을 찾지 못했습니다. 체인을 직접 선택해 다시 확인하세요.');
         }
       } else {
         /* AUTO64 — TRON을 먼저 확인한다. Tronscan은 없는 해시에도 200 {}을 주므로
@@ -4169,6 +4709,8 @@ lockFrom(2);
   window.TrustNexusLive = {
     S: LIVE, SAMPLES: SAMPLES, PRESETS: PRESETS, setMode: setMode,
     loadPreset: loadPreset, analyzeBridge: analyzeBridge,
+    EXT_CHAINS: EXT_CHAINS, EXT_BY_ID: EXT_BY_ID, EXT_WARN_PHRASE: EXT_WARN_PHRASE,
+    EXCHANGE_EVM_LABELS: EXCHANGE_EVM_LABELS, TRON_EXCHANGE_RAW: TRON_EXCHANGE_RAW,
     query: function(txid, chain){ el('txidInput').value = txid; if (chain) LIVE.chain = chain; return runLiveQuery(chain || LIVE.chain); },
     demoValid: function(){ return runDemoSignature('valid'); },
     demoForged: function(){ return runDemoSignature('forged'); },
